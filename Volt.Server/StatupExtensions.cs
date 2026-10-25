@@ -70,6 +70,19 @@ namespace Volt.Server
 
             app.UseCors("AllowAll");
 
+            // The prerendered landing languages live in wwwroot/de/index.html and wwwroot/ru/index.html.
+            // Serve them at /de and /ru (their canonical URLs) instead of redirecting to /de/.
+            app.Use((context, next) =>
+            {
+                var path = context.Request.Path.Value;
+                if (string.Equals(path, "/de", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(path, "/ru", StringComparison.OrdinalIgnoreCase))
+                {
+                    context.Request.Path = path.ToLowerInvariant() + "/index.html";
+                }
+                return next(context);
+            });
+
             // Static files must be before routing
             app.UseDefaultFiles();
             app.UseStaticFiles(new StaticFileOptions
@@ -106,8 +119,9 @@ namespace Volt.Server
             // An unknown API route is a 404, not the Angular page (which the client would fail to parse as JSON).
             app.Map("/api/{**path}", (HttpContext context) => Results.NotFound());
 
-            // Client-side routes (/main/dashboard, ...) get index.html, never from cache.
-            app.MapFallbackToFile("/index.html", new StaticFileOptions
+            // Client-side routes (/main/dashboard, ...) get the empty app shell, never from cache.
+            // index.html itself is the prerendered English landing page.
+            app.MapFallbackToFile("/app-shell/index.html", new StaticFileOptions
             {
                 OnPrepareResponse = ctx => ctx.Context.Response.Headers.Append("Cache-Control", NoCache)
             });

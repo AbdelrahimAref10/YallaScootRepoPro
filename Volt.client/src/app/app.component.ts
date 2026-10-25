@@ -18,11 +18,11 @@ export class AppComponent {
   private readonly notificationSound = inject(NotificationSoundService);
 
   constructor() {
-    // Only the landing page belongs in search results; login and the panels share
+    // Only the landing pages belong in search results; login and the panels share
     // index.html, so they switch its robots tag to noindex once routed.
     const meta = inject(Meta);
     inject(Router).events.pipe(filter(e => e instanceof NavigationEnd)).subscribe(e => {
-      const isLanding = (e as NavigationEnd).urlAfterRedirects.split(/[?#]/)[0] === '/';
+      const isLanding = ['/', '/de', '/ru'].includes((e as NavigationEnd).urlAfterRedirects.split(/[?#]/)[0]);
       meta.updateTag({ name: 'robots', content: isLanding ? 'index, follow, max-image-preview:large' : 'noindex, nofollow' });
     });
   }

@@ -7,13 +7,10 @@ import { adminEntryGuard } from './core/guards/admin-entry.guard';
 import { loginGuestGuard, merchantGuard, superAdminGuard } from './core/guards/role.guard';
 import { permissionGuard } from './core/guards/permission.guard';
 import { Permissions } from './core/models/permissions';
+import { landingRoutes } from './landing.routes';
 
 export const routes: Routes = [
-  {
-    path: '',
-    pathMatch: 'full',
-    loadComponent: () => import('./pages/landing/landing.component').then(m => m.LandingComponent)
-  },
+  ...landingRoutes,
   { path: 'admin', canActivate: [adminEntryGuard], children: [] },
   { path: 'admin/login', redirectTo: '/login', pathMatch: 'full' },
   { path: 'login', component: AdminLoginComponent, canActivate: [loginGuestGuard] },

@@ -1,4 +1,5 @@
-import { Component, ViewEncapsulation } from '@angular/core';
+import { Component, HostListener, ViewEncapsulation } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { NavbarComponent } from './components/navbar/navbar.component';
 import { HeroComponent } from './components/hero/hero.component';
 import { AboutComponent } from './components/about/about.component';
@@ -10,7 +11,8 @@ import { TestimonialsComponent } from './components/testimonials/testimonials.co
 import { FaqComponent } from './components/faq/faq.component';
 import { BlogComponent } from './components/blog/blog.component';
 import { FooterComponent } from './components/footer/footer.component';
-import { LandingLanguageService } from './services/landing-language.service';
+import { AppLang, LandingLanguageService } from './services/landing-language.service';
+import { LandingSeoService } from './services/landing-seo.service';
 
 @Component({
   selector: 'app-landing',
@@ -35,5 +37,29 @@ import { LandingLanguageService } from './services/landing-language.service';
   encapsulation: ViewEncapsulation.None
 })
 export class LandingComponent {
-  constructor(public langService: LandingLanguageService) {}
+  constructor(
+    public langService: LandingLanguageService,
+    route: ActivatedRoute,
+    seo: LandingSeoService
+  ) {
+    // The URL decides the language (/, /de, /ru), so each one is its own indexable page.
+    const lang: AppLang = route.snapshot.data['lang'] ?? 'en';
+    langService.setLanguage(lang);
+    seo.apply(lang);
+  }
+
+  /**
+   * Section links are plain href="#about". With <base href="/"> the browser resolves them
+   * to "/#about", which would leave /de or /ru for the English page, so scroll in place.
+   */
+  @HostListener('click', ['$event'])
+  onClick(event: MouseEvent): void {
+    const link = (event.target as HTMLElement).closest('a');
+    const href = link?.getAttribute('href');
+    if (!href || !href.startsWith('#') || event.ctrlKey || event.metaKey || event.shiftKey) {
+      return;
+    }
+    event.preventDefault();
+    document.getElementById(href.slice(1))?.scrollIntoView({ behavior: 'smooth' });
+  }
 }

@@ -1,5 +1,5 @@
-import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, HostListener, OnDestroy, OnInit, PLATFORM_ID, inject } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { LandingTranslatePipe } from '../../pipes/landing-translate.pipe';
 import { RevealDirective } from '../../shared/reveal.directive';
 import { PhotoComponent } from '../../shared/photo.component';
@@ -24,6 +24,7 @@ export class TestimonialsComponent implements OnInit, OnDestroy {
   paused = false;
   private timer = 0;
   private reduced = false;
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   get slides() {
     return [...this.notes, ...this.notes];
@@ -34,6 +35,8 @@ export class TestimonialsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    // Prerendering: no window, and a running autoplay timer would keep the render from finishing.
+    if (!this.isBrowser) return;
     this.reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.animating = !this.reduced;
     this.updatePerView();
@@ -46,6 +49,7 @@ export class TestimonialsComponent implements OnInit, OnDestroy {
 
   @HostListener('window:resize')
   updatePerView() {
+    if (!this.isBrowser) return;
     const width = window.innerWidth;
     this.perView = width < 768 ? 1 : width < 1024 ? 2 : 3;
   }

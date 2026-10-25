@@ -1,4 +1,5 @@
-import { AfterViewInit, Directive, ElementRef, OnDestroy } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { AfterViewInit, Directive, ElementRef, OnDestroy, PLATFORM_ID, inject } from '@angular/core';
 
 /**
  * Fades an element in the first time it scrolls into view. Toggles the classes
@@ -11,12 +12,19 @@ import { AfterViewInit, Directive, ElementRef, OnDestroy } from '@angular/core';
 })
 export class RevealDirective implements AfterViewInit, OnDestroy {
   private observer?: IntersectionObserver;
+  // Prerendered HTML must show every section: no fade-in without a browser to run it.
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   constructor(private el: ElementRef<HTMLElement>) {
-    el.nativeElement.classList.add('reveal');
+    if (this.isBrowser) {
+      el.nativeElement.classList.add('reveal');
+    }
   }
 
   ngAfterViewInit(): void {
+    if (!this.isBrowser) {
+      return;
+    }
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce || typeof IntersectionObserver === 'undefined') {
       this.show();

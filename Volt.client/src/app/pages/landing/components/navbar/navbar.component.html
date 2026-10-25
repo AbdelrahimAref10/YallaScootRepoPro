@@ -25,17 +25,18 @@
         </button>
         <ul *ngIf="langOpen" class="absolute right-0 top-[calc(100%+12px)] z-50 min-w-[196px] overflow-hidden rounded-xl bg-white py-1.5 text-ink shadow-card" role="listbox">
           <li *ngFor="let lang of langs">
-            <button
-              type="button"
+            <a
+              [routerLink]="lang.path"
               class="flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm font-semibold text-ink hover:bg-mist"
               [class.bg-mist]="langService.currentLang === lang.id"
               [attr.aria-selected]="langService.currentLang === lang.id"
               role="option"
+              [attr.hreflang]="lang.id"
               (click)="switchLang(lang.id)">
               <ng-container *ngTemplateOutlet="flag; context: { $implicit: lang }"></ng-container>
               <span class="flex-1">{{ lang.label }}</span>
               <svg *ngIf="langService.currentLang === lang.id" class="h-4 w-4 text-yalla-red" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M16.7 5.3a1 1 0 0 1 0 1.4l-7.2 7.2a1 1 0 0 1-1.4 0L3.3 9.1a1 1 0 1 1 1.4-1.4l4.1 4.1 6.5-6.5a1 1 0 0 1 1.4 0Z"/></svg>
-            </button>
+            </a>
           </li>
         </ul>
       </div>
@@ -69,15 +70,16 @@
         </button>
         <ul *ngIf="langOpen" class="absolute left-3 right-3 top-[calc(100%+8px)] z-50 overflow-hidden rounded-xl bg-white py-1.5 text-ink shadow-card" role="listbox">
           <li *ngFor="let lang of langs">
-            <button
-              type="button"
+            <a
+              [routerLink]="lang.path"
               class="flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm font-semibold hover:bg-mist"
               [class.bg-mist]="langService.currentLang === lang.id"
               role="option"
+              [attr.hreflang]="lang.id"
               (click)="switchLang(lang.id)">
               <ng-container *ngTemplateOutlet="flag; context: { $implicit: lang }"></ng-container>
               <span class="flex-1">{{ lang.label }}</span>
-            </button>
+            </a>
           </li>
         </ul>
       </div>

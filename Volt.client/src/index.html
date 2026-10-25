@@ -31,7 +31,7 @@
   <meta name="twitter:description" content="Pick a scooter or e-bike in the app, pay one day rate, and we deliver it to your door in Hurghada, 24/7.">
   <meta name="twitter:image" content="https://yallascoot.com/assets/images/og-image.jpg">
 
-  <!-- Structured data: lets Google show the business (map pack, knowledge panel) and the FAQ -->
+  <!-- Structured data: lets Google show the business (map pack, knowledge panel). The FAQ data is per language (LandingSeoService) -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -83,37 +83,6 @@
           { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Petrol scooter day rental" } }
         ],
         "parentOrganization": { "@id": "https://yallascoot.com/#organization" }
-      },
-      {
-        "@type": "FAQPage",
-        "@id": "https://yallascoot.com/#faq",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "How do I rent a vehicle?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Download the app, choose a vehicle, and pay the day rate. Delivery brings it to you." }
-          },
-          {
-            "@type": "Question",
-            "name": "Where is delivery available?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Delivery covers the area shown in the app. Hurghada is open now, and more cities can be added." }
-          },
-          {
-            "@type": "Question",
-            "name": "Do I need the app?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Yes. You choose the vehicle and pay in the Yalla Scoot app. Delivery brings it." }
-          },
-          {
-            "@type": "Question",
-            "name": "What if the vehicle is not right?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Say so in the app. Another vehicle is sent at no extra charge." }
-          },
-          {
-            "@type": "Question",
-            "name": "What if the battery runs out?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Remaining range is shown before you pay. If it cannot cover the day, the app offers another vehicle at no extra charge." }
-          }
-        ]
       }
     ]
   }
@@ -141,12 +110,5 @@
 </head>
 <body>
   <app-root></app-root>
-  <!-- Readable content for crawlers and link previews that do not run JavaScript -->
-  <noscript>
-    <h1>Yalla Scoot: scooter and e-bike rental in Hurghada, delivered to your door</h1>
-    <p>Rent an electric scooter, an electric bike or a petrol scooter for the whole day in Hurghada, Egypt.
-      Download the Yalla Scoot app, choose your vehicle, pay one day rate, and delivery brings it to you. Open 24 hours.</p>
-    <p>Phone: <a href="tel:+201113313311">+20 111 331 3311</a> · Email: <a href="mailto:hello@yallascoot.com">hello@yallascoot.com</a></p>
-  </noscript>
 </body>
 </html>
