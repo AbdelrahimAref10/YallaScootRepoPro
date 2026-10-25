@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://yallascoot.com/</loc>
+    <lastmod>2026-10-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://yallascoot.com/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://yallascoot.com/de" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://yallascoot.com/ru" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://yallascoot.com/" />
+    <image:image>
+      <image:loc>https://yallascoot.com/assets/images/hero.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://yallascoot.com/assets/images/electric-scooter.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://yallascoot.com/assets/images/electric-bike.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://yallascoot.com/assets/images/petrol-scooter.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://yallascoot.com/de</loc>
+    <lastmod>2026-10-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://yallascoot.com/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://yallascoot.com/de" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://yallascoot.com/ru" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://yallascoot.com/" />
+  </url>
+  <url>
+    <loc>https://yallascoot.com/ru</loc>
+    <lastmod>2026-10-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://yallascoot.com/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://yallascoot.com/de" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://yallascoot.com/ru" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://yallascoot.com/" />
+  </url>
+</urlset>

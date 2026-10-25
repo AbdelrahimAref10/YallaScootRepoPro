@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /main
+Disallow: /merchant
+Disallow: /login
+Disallow: /admin
+Disallow: /api/
+Disallow: /swagger
+Disallow: /app-shell
+
+Sitemap: https://yallascoot.com/sitemap.xml
