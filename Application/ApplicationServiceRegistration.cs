@@ -24,6 +24,8 @@ namespace Application
             services.AddScoped<Features.Customer.Command.UpdateCustomerCommand.UpdateCustomerCommandValidator>();
             services.AddScoped<Features.Auth.Command.LoginCommand.LoginCommandValidator>();
             services.AddScoped<Features.Auth.Command.RegisterCommand.RegisterCommandValidator>();
+            services.AddScoped<Features.Auth.Command.ExternalRegisterCommand.ExternalRegisterCommandValidator>();
+            services.AddScoped<Features.Auth.Common.CustomerSessionIssuer>();
             services.AddScoped<Features.Auth.Command.ForgetPasswordCommand.ForgetPasswordCommandValidator>();
             services.AddScoped<Features.Auth.Command.ResetPasswordCommand.ResetPasswordCommandValidator>();
             services.AddScoped<Features.City.Command.AddCityCommand.AddCityCommandValidator>();
