@@ -1,0 +1,437 @@
+/* settings-table — small admin pages that edit rows in place (payment methods, panic alerts) */
+
+.st {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  color: var(--volt-text-primary);
+}
+
+.st__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--volt-border);
+}
+
+.st__title {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.st__subtitle {
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
+  color: var(--volt-text-secondary);
+}
+
+.st__alert {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--volt-radius);
+  font-size: 0.875rem;
+  font-weight: 550;
+}
+
+.st__alert--success {
+  background: var(--volt-ok-soft);
+  border: 1px solid var(--volt-ok);
+  color: var(--volt-ok);
+}
+
+.st__alert--error {
+  background: var(--volt-accent-soft);
+  border: 1px solid var(--volt-accent);
+  color: var(--volt-accent);
+}
+
+.st__panel {
+  border-radius: var(--volt-radius);
+  border: 1px solid var(--volt-border);
+  background: var(--volt-surface);
+  box-shadow: var(--volt-shadow);
+  overflow: hidden;
+}
+
+.st__card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.85rem;
+  padding: 1rem 1.1rem;
+}
+
+.st__card-text {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.st__card-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 750;
+}
+
+.st__card-hint {
+  margin: 0.25rem 0 0;
+  font-size: 0.82rem;
+  color: var(--volt-text-secondary);
+}
+
+.st__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  flex: 0 1 16rem;
+  min-width: 0;
+}
+
+.st__label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--volt-text-muted);
+}
+
+.st__input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--volt-border-strong);
+  border-radius: var(--volt-radius);
+  background: var(--volt-bg-elevated);
+  color: var(--volt-text-primary);
+  font: inherit;
+  font-size: 0.86rem;
+}
+
+.st__input:focus {
+  outline: 2px solid var(--volt-accent-muted);
+  outline-offset: 1px;
+  border-color: var(--volt-accent);
+}
+
+.st__input:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.st__input--narrow {
+  width: 5rem;
+}
+
+.st__input--ltr {
+  direction: ltr;
+}
+
+.st__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.95rem;
+  border-radius: var(--volt-radius);
+  border: 1px solid var(--volt-border-strong);
+  background: var(--volt-surface);
+  color: var(--volt-text-primary);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.st__btn:hover:not(:disabled) {
+  background: var(--volt-surface-hover);
+}
+
+.st__btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.st__btn--primary {
+  background: var(--volt-accent);
+  border-color: var(--volt-accent);
+  color: #fff;
+}
+
+.st__btn--primary:hover:not(:disabled) {
+  background: var(--volt-accent-strong);
+}
+
+.st__tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.st__tab {
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--volt-radius-pill);
+  border: 1px solid var(--volt-border);
+  background: var(--volt-surface);
+  color: var(--volt-text-secondary);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.st__tab--active {
+  background: var(--volt-accent-soft);
+  border-color: var(--volt-accent);
+  color: var(--volt-accent);
+}
+
+.st__table-scroll {
+  overflow-x: auto;
+}
+
+.st__table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 760px;
+}
+
+.st__table thead th {
+  padding: 0.7rem 1rem;
+  text-align: start;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--volt-text-muted);
+  background: var(--volt-surface-hover);
+  border-bottom: 1px solid var(--volt-border);
+  white-space: nowrap;
+}
+
+.st__table tbody td {
+  padding: 0.7rem 1rem;
+  vertical-align: middle;
+  text-align: start;
+  border-bottom: 1px solid var(--volt-border);
+  font-size: 0.86rem;
+}
+
+.st__table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.st__row--open td {
+  background: var(--volt-accent-soft);
+}
+
+.st__strong {
+  font-weight: 700;
+}
+
+.st__muted {
+  color: var(--volt-text-muted);
+  font-size: 0.8rem;
+}
+
+.st__ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.st__link {
+  color: var(--volt-info);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.st__link:hover {
+  text-decoration: underline;
+}
+
+.st__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: var(--volt-radius-pill);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.st__status--open {
+  background: var(--volt-accent-soft);
+  color: var(--volt-accent);
+}
+
+.st__status--done {
+  background: var(--volt-ok-soft);
+  color: var(--volt-ok);
+}
+
+/* on/off switch built on a checkbox */
+.st__switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.st__switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.st__switch-track {
+  position: relative;
+  width: 2.3rem;
+  height: 1.3rem;
+  border-radius: var(--volt-radius-pill);
+  background: var(--volt-border-strong);
+  transition: background 0.15s ease;
+  flex-shrink: 0;
+}
+
+.st__switch-track::after {
+  content: '';
+  position: absolute;
+  top: 0.15rem;
+  inset-inline-start: 0.15rem;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: inset-inline-start 0.15s ease;
+}
+
+.st__switch input:checked + .st__switch-track {
+  background: var(--volt-ok);
+}
+
+.st__switch input:checked + .st__switch-track::after {
+  inset-inline-start: 1.15rem;
+}
+
+.st__switch input:focus-visible + .st__switch-track {
+  outline: 2px solid var(--volt-accent-muted);
+  outline-offset: 2px;
+}
+
+.st__switch input:disabled + .st__switch-track {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.st__state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 3.5rem 1.5rem;
+  color: var(--volt-text-secondary);
+  text-align: center;
+}
+
+.st__spinner {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  border: 3px solid var(--volt-border);
+  border-top-color: var(--volt-accent);
+  animation: st-spin 0.7s linear infinite;
+}
+
+@keyframes st-spin {
+  to { transform: rotate(360deg); }
+}
+
+.st__pager {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--volt-border);
+}
+
+/* resolve dialog */
+.st__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(10, 10, 12, 0.5);
+}
+
+.st__dialog {
+  width: min(28rem, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.25rem;
+  border-radius: var(--volt-radius);
+  background: var(--volt-surface);
+  border: 1px solid var(--volt-border);
+  box-shadow: var(--volt-shadow-pop);
+}
+
+.st__dialog-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 750;
+}
+
+.st__textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+.st__dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 640px) {
+  .st__title {
+    font-size: 1.3rem;
+  }
+
+  .st__field {
+    flex: 1 1 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st__spinner {
+    animation: none;
+  }
+
+  .st__switch-track,
+  .st__switch-track::after {
+    transition: none;
+  }
+}

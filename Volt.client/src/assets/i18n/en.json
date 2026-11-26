@@ -169,6 +169,8 @@
     "deliveries": "Deliveries",
     "reports": "Reports",
     "support": "Support",
+    "paymentMethods": "Payment methods",
+    "panicAlerts": "Panic alerts",
     "profile": "Profile",
     "logout": "Logout",
     "shifts": "Shifts"
@@ -1824,6 +1826,40 @@
     "saved": "Support info saved successfully",
     "failedToSave": "Failed to save support info"
   },
+  "paymentMethods": {
+    "title": "Payment methods",
+    "subtitle": "Names the customer app shows, which methods it offers, and in what order",
+    "method": "Method",
+    "nameEn": "English name",
+    "nameAr": "Arabic name",
+    "order": "Order",
+    "enabled": "Shown in the app",
+    "saved": "Payment method saved",
+    "hint": "A switched-off method disappears from the customer app and new customer orders cannot use it. Orders created from the admin panel are not affected. At least one method must stay on."
+  },
+  "panicAlerts": {
+    "title": "Panic alerts",
+    "subtitle": "Customers who pressed the panic button in the app, newest first",
+    "phoneTitle": "Emergency phone",
+    "phoneHint": "The number the customer app offers to call from the panic screen",
+    "phoneLabel": "Phone number",
+    "phoneSaved": "Emergency phone saved",
+    "open": "Open",
+    "resolved": "Resolved",
+    "empty": "No panic alerts",
+    "customer": "Customer",
+    "order": "Order",
+    "time": "Time",
+    "location": "Location",
+    "showOnMap": "Show on map",
+    "noLocation": "Not shared",
+    "noOrder": "No order",
+    "resolve": "Resolve",
+    "resolveTitle": "Resolve panic alert",
+    "note": "Note",
+    "notePlaceholder": "What was done (optional)",
+    "resolvedOk": "Alert resolved"
+  },
   "profile": {
     "title": "Profile",
     "subtitle": "Manage your account settings",
@@ -1935,6 +1971,8 @@
     "SystemUsers": "System users",
     "Roles": "Roles",
     "Support": "Support",
+    "PaymentMethods": "Payment methods",
+    "PanicAlerts": "Panic alerts",
     "Home": "Home",
     "Payments": "Payments",
     "Staff": "Staff"

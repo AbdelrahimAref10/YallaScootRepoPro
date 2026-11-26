@@ -5129,6 +5129,210 @@ export class CustomerSubCategoryClient {
 @Injectable({
     providedIn: 'root'
 })
+export class PanicClient {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    getSettings(): Observable<PanicSettingsDto> {
+        let url_ = this.baseUrl + "/api/customer/Panic/Settings";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetSettings(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetSettings(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PanicSettingsDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PanicSettingsDto>;
+        }));
+    }
+
+    protected processGetSettings(response: HttpResponseBase): Observable<PanicSettingsDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PanicSettingsDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ProblemDetail.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    create(command: CreatePanicAlertCommand): Observable<PanicAlertCreatedDto> {
+        let url_ = this.baseUrl + "/api/customer/Panic";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(command);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processCreate(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processCreate(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PanicAlertCreatedDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PanicAlertCreatedDto>;
+        }));
+    }
+
+    protected processCreate(response: HttpResponseBase): Observable<PanicAlertCreatedDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PanicAlertCreatedDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ProblemDetail.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class PaymentMethodsClient {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    get(): Observable<PaymentMethodOptionDto[]> {
+        let url_ = this.baseUrl + "/api/customer/PaymentMethods";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGet(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGet(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PaymentMethodOptionDto[]>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PaymentMethodOptionDto[]>;
+        }));
+    }
+
+    protected processGet(response: HttpResponseBase): Observable<PaymentMethodOptionDto[]> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(PaymentMethodOptionDto.fromJS(item));
+            }
+            else {
+                result200 = <any>null;
+            }
+            return _observableOf(result200);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ProblemDetail.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
+@Injectable({
+    providedIn: 'root'
+})
 export class AuthClient {
     private http: HttpClient;
     private baseUrl: string;
@@ -5240,6 +5444,124 @@ export class AuthClient {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
             result200 = RegisterResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ProblemDetail.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    externalLogin(command: ExternalLoginCommand): Observable<ExternalLoginResponse> {
+        let url_ = this.baseUrl + "/api/auth/external-login";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(command);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processExternalLogin(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processExternalLogin(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<ExternalLoginResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<ExternalLoginResponse>;
+        }));
+    }
+
+    protected processExternalLogin(response: HttpResponseBase): Observable<ExternalLoginResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = ExternalLoginResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ProblemDetail.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    externalRegister(command: ExternalRegisterCommand): Observable<ExternalLoginResponse> {
+        let url_ = this.baseUrl + "/api/auth/external-register";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(command);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processExternalRegister(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processExternalRegister(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<ExternalLoginResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<ExternalLoginResponse>;
+        }));
+    }
+
+    protected processExternalRegister(response: HttpResponseBase): Observable<ExternalLoginResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = ExternalLoginResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status === 400) {
@@ -9044,6 +9366,456 @@ export class AdminOrderClient {
         if (status === 200) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return _observableOf(null as any);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ProblemDetail.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class AdminPanicAlertClient {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    getAll(pageNumber?: number | undefined, pageSize?: number | undefined, status?: PanicAlertStatus | null | undefined): Observable<PagedResultOfAdminPanicAlertDto> {
+        let url_ = this.baseUrl + "/api/admin/AdminPanicAlert?";
+        if (pageNumber === null)
+            throw new Error("The parameter 'pageNumber' cannot be null.");
+        else if (pageNumber !== undefined)
+            url_ += "pageNumber=" + encodeURIComponent("" + pageNumber) + "&";
+        if (pageSize === null)
+            throw new Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "pageSize=" + encodeURIComponent("" + pageSize) + "&";
+        if (status !== undefined && status !== null)
+            url_ += "status=" + encodeURIComponent("" + status) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetAll(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetAll(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PagedResultOfAdminPanicAlertDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PagedResultOfAdminPanicAlertDto>;
+        }));
+    }
+
+    protected processGetAll(response: HttpResponseBase): Observable<PagedResultOfAdminPanicAlertDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PagedResultOfAdminPanicAlertDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ProblemDetail.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    getOpenCount(): Observable<number> {
+        let url_ = this.baseUrl + "/api/admin/AdminPanicAlert/OpenCount";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetOpenCount(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetOpenCount(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<number>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<number>;
+        }));
+    }
+
+    protected processGetOpenCount(response: HttpResponseBase): Observable<number> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+                result200 = resultData200 !== undefined ? resultData200 : <any>null;
+    
+            return _observableOf(result200);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ProblemDetail.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    resolve(id: number, command: ResolvePanicAlertCommand): Observable<boolean> {
+        let url_ = this.baseUrl + "/api/admin/AdminPanicAlert/{id}/Resolve";
+        if (id === undefined || id === null)
+            throw new Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(command);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processResolve(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processResolve(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<boolean>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<boolean>;
+        }));
+    }
+
+    protected processResolve(response: HttpResponseBase): Observable<boolean> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+                result200 = resultData200 !== undefined ? resultData200 : <any>null;
+    
+            return _observableOf(result200);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ProblemDetail.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    getSettings(): Observable<PanicSettingsDto> {
+        let url_ = this.baseUrl + "/api/admin/AdminPanicAlert/Settings";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetSettings(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetSettings(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PanicSettingsDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PanicSettingsDto>;
+        }));
+    }
+
+    protected processGetSettings(response: HttpResponseBase): Observable<PanicSettingsDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PanicSettingsDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ProblemDetail.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    updateSettings(command: UpdatePanicSettingsCommand): Observable<PanicSettingsDto> {
+        let url_ = this.baseUrl + "/api/admin/AdminPanicAlert/Settings";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(command);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processUpdateSettings(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processUpdateSettings(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PanicSettingsDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PanicSettingsDto>;
+        }));
+    }
+
+    protected processUpdateSettings(response: HttpResponseBase): Observable<PanicSettingsDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PanicSettingsDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ProblemDetail.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class AdminPaymentMethodClient {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    getAll(): Observable<AdminPaymentMethodDto[]> {
+        let url_ = this.baseUrl + "/api/admin/AdminPaymentMethod";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetAll(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetAll(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<AdminPaymentMethodDto[]>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<AdminPaymentMethodDto[]>;
+        }));
+    }
+
+    protected processGetAll(response: HttpResponseBase): Observable<AdminPaymentMethodDto[]> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(AdminPaymentMethodDto.fromJS(item));
+            }
+            else {
+                result200 = <any>null;
+            }
+            return _observableOf(result200);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ProblemDetail.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    update(method: number, command: UpdatePaymentMethodCommand): Observable<AdminPaymentMethodDto> {
+        let url_ = this.baseUrl + "/api/admin/AdminPaymentMethod/{method}";
+        if (method === undefined || method === null)
+            throw new Error("The parameter 'method' must be defined.");
+        url_ = url_.replace("{method}", encodeURIComponent("" + method));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(command);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processUpdate(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processUpdate(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<AdminPaymentMethodDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<AdminPaymentMethodDto>;
+        }));
+    }
+
+    protected processUpdate(response: HttpResponseBase): Observable<AdminPaymentMethodDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = AdminPaymentMethodDto.fromJS(resultData200);
+            return _observableOf(result200);
             }));
         } else if (status === 400) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
@@ -13910,6 +14682,7 @@ export enum NotificationType {
     OrderMerchantPending = 7,
     OrderUpdated = 8,
     RiderAssigned = 9,
+    PanicAlert = 10,
 }
 
 export class ProblemDetail {
@@ -17991,6 +18764,113 @@ export class CompletePayPalPaymentRequestDto {
     }
 }
 
+export class PanicSettingsDto {
+    emergencyPhone!: string;
+
+    init(_data?: any) {
+        if (_data) {
+            this.emergencyPhone = _data["emergencyPhone"] !== undefined ? _data["emergencyPhone"] : <any>null;
+        }
+    }
+
+    static fromJS(data: any): PanicSettingsDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new PanicSettingsDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["emergencyPhone"] = this.emergencyPhone !== undefined ? this.emergencyPhone : <any>null;
+        return data;
+    }
+}
+
+export class PanicAlertCreatedDto {
+    id!: number;
+    emergencyPhone!: string;
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"] !== undefined ? _data["id"] : <any>null;
+            this.emergencyPhone = _data["emergencyPhone"] !== undefined ? _data["emergencyPhone"] : <any>null;
+        }
+    }
+
+    static fromJS(data: any): PanicAlertCreatedDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new PanicAlertCreatedDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id !== undefined ? this.id : <any>null;
+        data["emergencyPhone"] = this.emergencyPhone !== undefined ? this.emergencyPhone : <any>null;
+        return data;
+    }
+}
+
+export class CreatePanicAlertCommand {
+    latitude!: number | null;
+    longitude!: number | null;
+    orderId!: number | null;
+
+    init(_data?: any) {
+        if (_data) {
+            this.latitude = _data["latitude"] !== undefined ? _data["latitude"] : <any>null;
+            this.longitude = _data["longitude"] !== undefined ? _data["longitude"] : <any>null;
+            this.orderId = _data["orderId"] !== undefined ? _data["orderId"] : <any>null;
+        }
+    }
+
+    static fromJS(data: any): CreatePanicAlertCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new CreatePanicAlertCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["latitude"] = this.latitude !== undefined ? this.latitude : <any>null;
+        data["longitude"] = this.longitude !== undefined ? this.longitude : <any>null;
+        data["orderId"] = this.orderId !== undefined ? this.orderId : <any>null;
+        return data;
+    }
+}
+
+export class PaymentMethodOptionDto {
+    method!: number;
+    nameEn!: string;
+    nameAr!: string;
+
+    init(_data?: any) {
+        if (_data) {
+            this.method = _data["method"] !== undefined ? _data["method"] : <any>null;
+            this.nameEn = _data["nameEn"] !== undefined ? _data["nameEn"] : <any>null;
+            this.nameAr = _data["nameAr"] !== undefined ? _data["nameAr"] : <any>null;
+        }
+    }
+
+    static fromJS(data: any): PaymentMethodOptionDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new PaymentMethodOptionDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["method"] = this.method !== undefined ? this.method : <any>null;
+        data["nameEn"] = this.nameEn !== undefined ? this.nameEn : <any>null;
+        data["nameAr"] = this.nameAr !== undefined ? this.nameAr : <any>null;
+        return data;
+    }
+}
+
 export class AuthResponse {
     token!: string;
     refreshToken!: string;
@@ -18203,6 +19083,113 @@ export class RegisterCommand {
         data["commercialRegisterImage"] = this.commercialRegisterImage !== undefined ? this.commercialRegisterImage : <any>null;
         data["registerAs"] = this.registerAs !== undefined ? this.registerAs : <any>null;
         data["verificationBy"] = this.verificationBy !== undefined ? this.verificationBy : <any>null;
+        return data;
+    }
+}
+
+export class ExternalLoginResponse extends AuthResponse {
+    requiresProfile!: boolean;
+    email!: string | null;
+    fullName!: string | null;
+
+    override init(_data?: any) {
+        super.init(_data);
+        if (_data) {
+            this.requiresProfile = _data["requiresProfile"] !== undefined ? _data["requiresProfile"] : <any>null;
+            this.email = _data["email"] !== undefined ? _data["email"] : <any>null;
+            this.fullName = _data["fullName"] !== undefined ? _data["fullName"] : <any>null;
+        }
+    }
+
+    static override fromJS(data: any): ExternalLoginResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new ExternalLoginResponse();
+        result.init(data);
+        return result;
+    }
+
+    override toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["requiresProfile"] = this.requiresProfile !== undefined ? this.requiresProfile : <any>null;
+        data["email"] = this.email !== undefined ? this.email : <any>null;
+        data["fullName"] = this.fullName !== undefined ? this.fullName : <any>null;
+        super.toJSON(data);
+        return data;
+    }
+}
+
+export class ExternalLoginCommand {
+    provider!: string;
+    idToken!: string;
+    fullName!: string | null;
+    email!: string | null;
+
+    init(_data?: any) {
+        if (_data) {
+            this.provider = _data["provider"] !== undefined ? _data["provider"] : <any>null;
+            this.idToken = _data["idToken"] !== undefined ? _data["idToken"] : <any>null;
+            this.fullName = _data["fullName"] !== undefined ? _data["fullName"] : <any>null;
+            this.email = _data["email"] !== undefined ? _data["email"] : <any>null;
+        }
+    }
+
+    static fromJS(data: any): ExternalLoginCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new ExternalLoginCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["provider"] = this.provider !== undefined ? this.provider : <any>null;
+        data["idToken"] = this.idToken !== undefined ? this.idToken : <any>null;
+        data["fullName"] = this.fullName !== undefined ? this.fullName : <any>null;
+        data["email"] = this.email !== undefined ? this.email : <any>null;
+        return data;
+    }
+}
+
+export class ExternalRegisterCommand {
+    provider!: string;
+    idToken!: string;
+    fullName!: string;
+    mobileNumber!: string;
+    cityId!: number;
+    zoneId!: number;
+    email!: string | null;
+    gender!: string | null;
+
+    init(_data?: any) {
+        if (_data) {
+            this.provider = _data["provider"] !== undefined ? _data["provider"] : <any>null;
+            this.idToken = _data["idToken"] !== undefined ? _data["idToken"] : <any>null;
+            this.fullName = _data["fullName"] !== undefined ? _data["fullName"] : <any>null;
+            this.mobileNumber = _data["mobileNumber"] !== undefined ? _data["mobileNumber"] : <any>null;
+            this.cityId = _data["cityId"] !== undefined ? _data["cityId"] : <any>null;
+            this.zoneId = _data["zoneId"] !== undefined ? _data["zoneId"] : <any>null;
+            this.email = _data["email"] !== undefined ? _data["email"] : <any>null;
+            this.gender = _data["gender"] !== undefined ? _data["gender"] : <any>null;
+        }
+    }
+
+    static fromJS(data: any): ExternalRegisterCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new ExternalRegisterCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["provider"] = this.provider !== undefined ? this.provider : <any>null;
+        data["idToken"] = this.idToken !== undefined ? this.idToken : <any>null;
+        data["fullName"] = this.fullName !== undefined ? this.fullName : <any>null;
+        data["mobileNumber"] = this.mobileNumber !== undefined ? this.mobileNumber : <any>null;
+        data["cityId"] = this.cityId !== undefined ? this.cityId : <any>null;
+        data["zoneId"] = this.zoneId !== undefined ? this.zoneId : <any>null;
+        data["email"] = this.email !== undefined ? this.email : <any>null;
+        data["gender"] = this.gender !== undefined ? this.gender : <any>null;
         return data;
     }
 }
@@ -21335,6 +22322,253 @@ export class MarkCustomerRejectedReceiptCommand {
         data["orderId"] = this.orderId !== undefined ? this.orderId : <any>null;
         data["faultParty"] = this.faultParty !== undefined ? this.faultParty : <any>null;
         data["note"] = this.note !== undefined ? this.note : <any>null;
+        return data;
+    }
+}
+
+export class PagedResultOfAdminPanicAlertDto {
+    items!: AdminPanicAlertDto[];
+    totalCount!: number;
+    pageNumber!: number;
+    pageSize!: number;
+    totalPages!: number;
+    hasPreviousPage!: boolean;
+    hasNextPage!: boolean;
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items!.push(AdminPanicAlertDto.fromJS(item));
+            }
+            else {
+                this.items = <any>null;
+            }
+            this.totalCount = _data["totalCount"] !== undefined ? _data["totalCount"] : <any>null;
+            this.pageNumber = _data["pageNumber"] !== undefined ? _data["pageNumber"] : <any>null;
+            this.pageSize = _data["pageSize"] !== undefined ? _data["pageSize"] : <any>null;
+            this.totalPages = _data["totalPages"] !== undefined ? _data["totalPages"] : <any>null;
+            this.hasPreviousPage = _data["hasPreviousPage"] !== undefined ? _data["hasPreviousPage"] : <any>null;
+            this.hasNextPage = _data["hasNextPage"] !== undefined ? _data["hasNextPage"] : <any>null;
+        }
+    }
+
+    static fromJS(data: any): PagedResultOfAdminPanicAlertDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new PagedResultOfAdminPanicAlertDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item.toJSON());
+        }
+        data["totalCount"] = this.totalCount !== undefined ? this.totalCount : <any>null;
+        data["pageNumber"] = this.pageNumber !== undefined ? this.pageNumber : <any>null;
+        data["pageSize"] = this.pageSize !== undefined ? this.pageSize : <any>null;
+        data["totalPages"] = this.totalPages !== undefined ? this.totalPages : <any>null;
+        data["hasPreviousPage"] = this.hasPreviousPage !== undefined ? this.hasPreviousPage : <any>null;
+        data["hasNextPage"] = this.hasNextPage !== undefined ? this.hasNextPage : <any>null;
+        return data;
+    }
+}
+
+export class AdminPanicAlertDto {
+    panicAlertId!: number;
+    customerId!: number;
+    customerName!: string;
+    customerPhone!: string;
+    orderId!: number | null;
+    orderCode!: string | null;
+    latitude!: number | null;
+    longitude!: number | null;
+    mapUrl!: string | null;
+    createdAt!: Date;
+    status!: PanicAlertStatus;
+    resolvedAt!: Date | null;
+    resolvedBy!: string | null;
+    note!: string | null;
+
+    init(_data?: any) {
+        if (_data) {
+            this.panicAlertId = _data["panicAlertId"] !== undefined ? _data["panicAlertId"] : <any>null;
+            this.customerId = _data["customerId"] !== undefined ? _data["customerId"] : <any>null;
+            this.customerName = _data["customerName"] !== undefined ? _data["customerName"] : <any>null;
+            this.customerPhone = _data["customerPhone"] !== undefined ? _data["customerPhone"] : <any>null;
+            this.orderId = _data["orderId"] !== undefined ? _data["orderId"] : <any>null;
+            this.orderCode = _data["orderCode"] !== undefined ? _data["orderCode"] : <any>null;
+            this.latitude = _data["latitude"] !== undefined ? _data["latitude"] : <any>null;
+            this.longitude = _data["longitude"] !== undefined ? _data["longitude"] : <any>null;
+            this.mapUrl = _data["mapUrl"] !== undefined ? _data["mapUrl"] : <any>null;
+            this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : <any>null;
+            this.status = _data["status"] !== undefined ? _data["status"] : <any>null;
+            this.resolvedAt = _data["resolvedAt"] ? new Date(_data["resolvedAt"].toString()) : <any>null;
+            this.resolvedBy = _data["resolvedBy"] !== undefined ? _data["resolvedBy"] : <any>null;
+            this.note = _data["note"] !== undefined ? _data["note"] : <any>null;
+        }
+    }
+
+    static fromJS(data: any): AdminPanicAlertDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new AdminPanicAlertDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["panicAlertId"] = this.panicAlertId !== undefined ? this.panicAlertId : <any>null;
+        data["customerId"] = this.customerId !== undefined ? this.customerId : <any>null;
+        data["customerName"] = this.customerName !== undefined ? this.customerName : <any>null;
+        data["customerPhone"] = this.customerPhone !== undefined ? this.customerPhone : <any>null;
+        data["orderId"] = this.orderId !== undefined ? this.orderId : <any>null;
+        data["orderCode"] = this.orderCode !== undefined ? this.orderCode : <any>null;
+        data["latitude"] = this.latitude !== undefined ? this.latitude : <any>null;
+        data["longitude"] = this.longitude !== undefined ? this.longitude : <any>null;
+        data["mapUrl"] = this.mapUrl !== undefined ? this.mapUrl : <any>null;
+        data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : <any>null;
+        data["status"] = this.status !== undefined ? this.status : <any>null;
+        data["resolvedAt"] = this.resolvedAt ? this.resolvedAt.toISOString() : <any>null;
+        data["resolvedBy"] = this.resolvedBy !== undefined ? this.resolvedBy : <any>null;
+        data["note"] = this.note !== undefined ? this.note : <any>null;
+        return data;
+    }
+}
+
+export enum PanicAlertStatus {
+    Open = 0,
+    Resolved = 1,
+}
+
+export class ResolvePanicAlertCommand {
+    panicAlertId!: number;
+    note!: string | null;
+
+    init(_data?: any) {
+        if (_data) {
+            this.panicAlertId = _data["panicAlertId"] !== undefined ? _data["panicAlertId"] : <any>null;
+            this.note = _data["note"] !== undefined ? _data["note"] : <any>null;
+        }
+    }
+
+    static fromJS(data: any): ResolvePanicAlertCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new ResolvePanicAlertCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["panicAlertId"] = this.panicAlertId !== undefined ? this.panicAlertId : <any>null;
+        data["note"] = this.note !== undefined ? this.note : <any>null;
+        return data;
+    }
+}
+
+export class UpdatePanicSettingsCommand {
+    emergencyPhone!: string | null;
+
+    init(_data?: any) {
+        if (_data) {
+            this.emergencyPhone = _data["emergencyPhone"] !== undefined ? _data["emergencyPhone"] : <any>null;
+        }
+    }
+
+    static fromJS(data: any): UpdatePanicSettingsCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new UpdatePanicSettingsCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["emergencyPhone"] = this.emergencyPhone !== undefined ? this.emergencyPhone : <any>null;
+        return data;
+    }
+}
+
+export class AdminPaymentMethodDto {
+    method!: number;
+    code!: string;
+    nameEn!: string;
+    nameAr!: string;
+    isEnabled!: boolean;
+    sortOrder!: number;
+    updatedAt!: Date;
+    updatedBy!: string | null;
+
+    init(_data?: any) {
+        if (_data) {
+            this.method = _data["method"] !== undefined ? _data["method"] : <any>null;
+            this.code = _data["code"] !== undefined ? _data["code"] : <any>null;
+            this.nameEn = _data["nameEn"] !== undefined ? _data["nameEn"] : <any>null;
+            this.nameAr = _data["nameAr"] !== undefined ? _data["nameAr"] : <any>null;
+            this.isEnabled = _data["isEnabled"] !== undefined ? _data["isEnabled"] : <any>null;
+            this.sortOrder = _data["sortOrder"] !== undefined ? _data["sortOrder"] : <any>null;
+            this.updatedAt = _data["updatedAt"] ? new Date(_data["updatedAt"].toString()) : <any>null;
+            this.updatedBy = _data["updatedBy"] !== undefined ? _data["updatedBy"] : <any>null;
+        }
+    }
+
+    static fromJS(data: any): AdminPaymentMethodDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new AdminPaymentMethodDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["method"] = this.method !== undefined ? this.method : <any>null;
+        data["code"] = this.code !== undefined ? this.code : <any>null;
+        data["nameEn"] = this.nameEn !== undefined ? this.nameEn : <any>null;
+        data["nameAr"] = this.nameAr !== undefined ? this.nameAr : <any>null;
+        data["isEnabled"] = this.isEnabled !== undefined ? this.isEnabled : <any>null;
+        data["sortOrder"] = this.sortOrder !== undefined ? this.sortOrder : <any>null;
+        data["updatedAt"] = this.updatedAt ? this.updatedAt.toISOString() : <any>null;
+        data["updatedBy"] = this.updatedBy !== undefined ? this.updatedBy : <any>null;
+        return data;
+    }
+}
+
+export class UpdatePaymentMethodCommand {
+    method!: number;
+    nameEn!: string;
+    nameAr!: string;
+    isEnabled!: boolean;
+    sortOrder!: number;
+
+    init(_data?: any) {
+        if (_data) {
+            this.method = _data["method"] !== undefined ? _data["method"] : <any>null;
+            this.nameEn = _data["nameEn"] !== undefined ? _data["nameEn"] : <any>null;
+            this.nameAr = _data["nameAr"] !== undefined ? _data["nameAr"] : <any>null;
+            this.isEnabled = _data["isEnabled"] !== undefined ? _data["isEnabled"] : <any>null;
+            this.sortOrder = _data["sortOrder"] !== undefined ? _data["sortOrder"] : <any>null;
+        }
+    }
+
+    static fromJS(data: any): UpdatePaymentMethodCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new UpdatePaymentMethodCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["method"] = this.method !== undefined ? this.method : <any>null;
+        data["nameEn"] = this.nameEn !== undefined ? this.nameEn : <any>null;
+        data["nameAr"] = this.nameAr !== undefined ? this.nameAr : <any>null;
+        data["isEnabled"] = this.isEnabled !== undefined ? this.isEnabled : <any>null;
+        data["sortOrder"] = this.sortOrder !== undefined ? this.sortOrder : <any>null;
         return data;
     }
 }

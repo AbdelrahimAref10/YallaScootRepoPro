@@ -16,7 +16,9 @@ export const Permissions = {
     Reports: { View: 'Admin.Reports.View' },
     SystemUsers: { View: 'Admin.SystemUsers.View', Create: 'Admin.SystemUsers.Create', Edit: 'Admin.SystemUsers.Edit', Delete: 'Admin.SystemUsers.Delete' },
     Roles: { View: 'Admin.Roles.View', Create: 'Admin.Roles.Create', Edit: 'Admin.Roles.Edit', Delete: 'Admin.Roles.Delete' },
-    Support: { View: 'Admin.Support.View', Edit: 'Admin.Support.Edit' }
+    Support: { View: 'Admin.Support.View', Edit: 'Admin.Support.Edit' },
+    PaymentMethods: { View: 'Admin.PaymentMethods.View', Edit: 'Admin.PaymentMethods.Edit' },
+    PanicAlerts: { View: 'Admin.PanicAlerts.View', Edit: 'Admin.PanicAlerts.Edit' }
   },
   Merchant: {
     Home: { View: 'Merchant.Home.View' },

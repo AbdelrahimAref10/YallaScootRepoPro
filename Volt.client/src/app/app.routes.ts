@@ -215,6 +215,16 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/support/support.component').then(m => m.SupportComponent)
       },
       {
+        path: 'payment-methods',
+        data: { permission: Permissions.Admin.PaymentMethods.View },
+        loadComponent: () => import('./pages/payment-methods/payment-methods.component').then(m => m.PaymentMethodsComponent)
+      },
+      {
+        path: 'panic-alerts',
+        data: { permission: Permissions.Admin.PanicAlerts.View },
+        loadComponent: () => import('./pages/panic-alerts/panic-alerts.component').then(m => m.PanicAlertsComponent)
+      },
+      {
         path: 'profile',
         loadComponent: () => import('./pages/profile/profile.component').then(m => m.ProfileComponent)
       },

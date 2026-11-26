@@ -219,6 +219,31 @@
   text-overflow: ellipsis;
 }
 
+.dashboard-sidebar__badge {
+  margin-inline-start: auto;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding: 0 0.4rem;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--volt-accent);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.dashboard-sidebar__badge--dot {
+  position: absolute;
+  top: 0.35rem;
+  inset-inline-end: 0.35rem;
+  min-width: 0;
+  width: 0.55rem;
+  height: 0.55rem;
+  padding: 0;
+}
+
 .dashboard-sidebar--collapsed .dashboard-sidebar__item {
   justify-content: center;
   padding-inline: 0.7rem;
