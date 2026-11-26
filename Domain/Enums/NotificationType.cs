@@ -13,7 +13,9 @@ namespace Domain.Enums
         /// <summary>Generic order-cycle change (replace vehicle, handover, delivery assignment, merchant response, etc.).</summary>
         OrderUpdated = 8,
         /// <summary>Customer push: a rider was assigned to the delivery or the return trip.</summary>
-        RiderAssigned = 9
+        RiderAssigned = 9,
+        /// <summary>Admin: a customer pressed the panic button (see VO_PanicAlert).</summary>
+        PanicAlert = 10
     }
 }
 

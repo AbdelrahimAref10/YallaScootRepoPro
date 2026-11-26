@@ -71,6 +71,9 @@ namespace Infrastructure
         public DbSet<OrderVehicleHandoverImage> OrderVehicleHandoverImages { get; set; }
         public DbSet<DeliveryNotification> DeliveryNotifications { get; set; }
         public DbSet<CustomerNotification> CustomerNotifications { get; set; }
+        public DbSet<PaymentMethodSetting> PaymentMethodSettings { get; set; }
+        public DbSet<AppSetting> AppSettings { get; set; }
+        public DbSet<PanicAlert> PanicAlerts { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

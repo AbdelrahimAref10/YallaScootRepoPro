@@ -121,6 +121,19 @@ namespace Domain.Authorization
                 public const string View = "Admin.Support.View";
                 public const string Edit = "Admin.Support.Edit";
             }
+
+            public static class PaymentMethods
+            {
+                public const string View = "Admin.PaymentMethods.View";
+                public const string Edit = "Admin.PaymentMethods.Edit";
+            }
+
+            /// <summary>Panic button alerts from the customer app, and the emergency phone setting.</summary>
+            public static class PanicAlerts
+            {
+                public const string View = "Admin.PanicAlerts.View";
+                public const string Edit = "Admin.PanicAlerts.Edit";
+            }
         }
 
         public static class Merchant
