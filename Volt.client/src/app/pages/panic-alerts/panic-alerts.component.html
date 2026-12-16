@@ -1,0 +1,179 @@
+<div class="st">
+  <header class="st__header">
+    <div>
+      <h1 class="st__title">{{ 'panicAlerts.title' | t }}</h1>
+      <p class="st__subtitle">{{ 'panicAlerts.subtitle' | t }}</p>
+    </div>
+  </header>
+
+  @if (successMessage) {
+    <div class="st__alert st__alert--success" role="status">{{ successMessage }}</div>
+  }
+
+  @if (errorMessage) {
+    <div class="st__alert st__alert--error" role="alert">{{ errorMessage }}</div>
+  }
+
+  <section class="st__panel">
+    <form class="st__card" (ngSubmit)="saveEmergencyPhone()">
+      <div class="st__card-text">
+        <h2 class="st__card-title">{{ 'panicAlerts.phoneTitle' | t }}</h2>
+        <p class="st__card-hint">{{ 'panicAlerts.phoneHint' | t }}</p>
+      </div>
+      <div class="st__field">
+        <label class="st__label" for="emergency-phone">{{ 'panicAlerts.phoneLabel' | t }}</label>
+        <input
+          id="emergency-phone"
+          name="emergencyPhone"
+          type="tel"
+          dir="ltr"
+          maxlength="50"
+          class="st__input st__input--ltr"
+          placeholder="+20 100 000 0000"
+          [(ngModel)]="emergencyPhone"
+          [disabled]="!canEdit"
+          />
+      </div>
+      @if (canEdit) {
+        <button
+          type="submit"
+          class="st__btn st__btn--primary"
+          [disabled]="isSavingPhone || emergencyPhone.trim() === savedEmergencyPhone"
+          >
+          {{ (isSavingPhone ? 'common.saving' : 'common.save') | t }}
+        </button>
+      }
+    </form>
+  </section>
+
+  <div class="st__tabs" role="group" [attr.aria-label]="'common.status' | t">
+    <button type="button" class="st__tab" [class.st__tab--active]="statusFilter === 'all'" (click)="setFilter('all')">{{ 'common.all' | t }}</button>
+    <button type="button" class="st__tab" [class.st__tab--active]="statusFilter === 'open'" (click)="setFilter('open')">{{ 'panicAlerts.open' | t }}</button>
+    <button type="button" class="st__tab" [class.st__tab--active]="statusFilter === 'resolved'" (click)="setFilter('resolved')">{{ 'panicAlerts.resolved' | t }}</button>
+  </div>
+
+  <section class="st__panel">
+    @if (isLoading) {
+      <div class="st__state">
+        <div class="st__spinner" aria-hidden="true"></div>
+        <p>{{ 'common.loading' | t }}</p>
+      </div>
+    }
+
+    @if (!isLoading && alerts.length === 0) {
+      <div class="st__state">
+        <p>{{ 'panicAlerts.empty' | t }}</p>
+      </div>
+    }
+
+    @if (!isLoading && alerts.length > 0) {
+      <div class="st__table-scroll">
+        <table class="st__table">
+          <caption class="sr-only">{{ 'panicAlerts.title' | t }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">{{ 'panicAlerts.customer' | t }}</th>
+              <th scope="col">{{ 'panicAlerts.order' | t }}</th>
+              <th scope="col">{{ 'panicAlerts.time' | t }}</th>
+              <th scope="col">{{ 'panicAlerts.location' | t }}</th>
+              <th scope="col">{{ 'common.status' | t }}</th>
+              <th scope="col">{{ 'common.actions' | t }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (alert of alerts; track alert.panicAlertId) {
+              <tr [class.st__row--open]="alert.status === Status.Open">
+                <td><span class="st__muted">{{ alert.panicAlertId }}</span></td>
+                <td>
+                  <div class="st__strong">{{ alert.customerName }}</div>
+                  <a class="st__link st__ltr" [href]="'tel:+' + alert.customerPhone">{{ alert.customerPhone }}</a>
+                </td>
+                <td>
+                  @if (alert.orderId) {
+                    <a class="st__link" [routerLink]="['/main/orders', alert.orderId]">{{ alert.orderCode || ('#' + alert.orderId) }}</a>
+                  } @else {
+                    <span class="st__muted">{{ 'panicAlerts.noOrder' | t }}</span>
+                  }
+                </td>
+                <td><span class="st__ltr">{{ alert.createdAt | date: 'yyyy-MM-dd HH:mm' }}</span></td>
+                <td>
+                  @if (alert.mapUrl) {
+                    <a class="st__link" [href]="alert.mapUrl" target="_blank" rel="noopener noreferrer">{{ 'panicAlerts.showOnMap' | t }}</a>
+                  } @else {
+                    <span class="st__muted">{{ 'panicAlerts.noLocation' | t }}</span>
+                  }
+                </td>
+                <td>
+                  @if (alert.status === Status.Open) {
+                    <span class="st__status st__status--open">{{ 'panicAlerts.open' | t }}</span>
+                  } @else {
+                    <span class="st__status st__status--done">{{ 'panicAlerts.resolved' | t }}</span>
+                    <div class="st__muted">
+                      {{ alert.resolvedBy }}
+                      @if (alert.resolvedAt) {
+                        · <span class="st__ltr">{{ alert.resolvedAt | date: 'yyyy-MM-dd HH:mm' }}</span>
+                      }
+                    </div>
+                    @if (alert.note) {
+                      <div class="st__muted">{{ alert.note }}</div>
+                    }
+                  }
+                </td>
+                <td>
+                  @if (alert.status === Status.Open && canEdit) {
+                    <button type="button" class="st__btn st__btn--primary" (click)="openResolve(alert)">
+                      {{ 'panicAlerts.resolve' | t }}
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (totalPages > 1) {
+        <div class="st__pager">
+          <app-pagination
+            [currentPage]="currentPage"
+            [totalPages]="totalPages"
+            [totalCount]="totalCount"
+            [pageSize]="pageSize"
+            (pageChange)="onPageChange($event)"
+          ></app-pagination>
+        </div>
+      }
+    }
+  </section>
+
+  @if (resolving) {
+    <div class="st__backdrop" (click)="closeResolve()">
+      <div
+        class="st__dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="resolve-title"
+        (click)="$event.stopPropagation()"
+        >
+        <h2 id="resolve-title" class="st__dialog-title">{{ 'panicAlerts.resolveTitle' | t }}</h2>
+        <p class="st__card-hint">
+          {{ resolving.customerName }} · <span class="st__ltr">{{ resolving.customerPhone }}</span>
+        </p>
+        <label class="st__label" for="resolve-note">{{ 'panicAlerts.note' | t }}</label>
+        <textarea
+          id="resolve-note"
+          class="st__input st__textarea"
+          maxlength="1000"
+          [(ngModel)]="resolveNote"
+          [placeholder]="'panicAlerts.notePlaceholder' | t"
+        ></textarea>
+        <div class="st__dialog-actions">
+          <button type="button" class="st__btn" (click)="closeResolve()" [disabled]="isResolving">{{ 'common.cancel' | t }}</button>
+          <button type="button" class="st__btn st__btn--primary" (click)="confirmResolve()" [disabled]="isResolving">
+            {{ (isResolving ? 'common.saving' : 'panicAlerts.resolve') | t }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

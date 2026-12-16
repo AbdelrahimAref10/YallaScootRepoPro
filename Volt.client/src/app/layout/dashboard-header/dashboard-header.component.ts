@@ -192,7 +192,10 @@ export class DashboardHeaderComponent implements OnInit, OnDestroy {
       messageAr: adminNotification.messageAr,
       timestamp: adminNotification.createdDate,
       isRead: adminNotification.isRead,
-      actionUrl: adminNotification.orderId ? `${this.ordersBaseRoute}/${adminNotification.orderId}` : undefined
+      // A panic alert opens the Panic alerts page (it may also carry the order id).
+      actionUrl: adminNotification.notificationType === 10
+        ? '/main/panic-alerts'
+        : adminNotification.orderId ? `${this.ordersBaseRoute}/${adminNotification.orderId}` : undefined
     };
   }
 
@@ -220,6 +223,8 @@ export class DashboardHeaderComponent implements OnInit, OnDestroy {
       case 6:
       case 7:
         return 'order';
+      case 10:
+        return 'warning';
       default:
         return 'info';
     }

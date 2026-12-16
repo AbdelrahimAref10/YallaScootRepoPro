@@ -16,7 +16,7 @@ namespace Application.Features.Customer.Command.DeleteCustomerAccountCommand
     /// Self-service account deletion (app-store requirement). Orders reference the customer with a
     /// Restrict FK and are financial records, so the customer row is kept and anonymized instead of
     /// being removed: personal data (incl. passport photos on kept orders) is scrubbed, the login is disabled and freed (the same phone or
-    /// email can register again), refresh tokens are revoked and push stops. Everything is written
+    /// email can register again), Google / Apple sign-in links are removed, refresh tokens are revoked and push stops. Everything is written
     /// in one SaveChanges so a failure leaves the account untouched.
     /// </summary>
     public class DeleteCustomerAccountCommandHandler : IRequestHandler<DeleteCustomerAccountCommand, Result<bool>>
@@ -114,6 +114,13 @@ namespace Application.Features.Customer.Command.DeleteCustomerAccountCommand
                 user.LastModifiedBy = actor;
                 user.LastModifiedDate = DateTime.UtcNow;
             }
+
+            // Google / Apple links go too, so the same account can sign up again as a new customer.
+            var externalLogins = await _context.UserLogins
+                .AsTracking()
+                .Where(l => l.UserId == userId)
+                .ToListAsync(cancellationToken);
+            _context.UserLogins.RemoveRange(externalLogins);
 
             var refreshTokens = await _context.RefreshTokens
                 .AsTracking()

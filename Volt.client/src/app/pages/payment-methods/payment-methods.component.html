@@ -1,0 +1,120 @@
+<div class="st">
+  <header class="st__header">
+    <div>
+      <h1 class="st__title">{{ 'paymentMethods.title' | t }}</h1>
+      <p class="st__subtitle">{{ 'paymentMethods.subtitle' | t }}</p>
+    </div>
+  </header>
+
+  @if (successMessage) {
+    <div class="st__alert st__alert--success" role="status">{{ successMessage }}</div>
+  }
+
+  @if (errorMessage) {
+    <div class="st__alert st__alert--error" role="alert">{{ errorMessage }}</div>
+  }
+
+  <section class="st__panel">
+    @if (isLoading) {
+      <div class="st__state">
+        <div class="st__spinner" aria-hidden="true"></div>
+        <p>{{ 'common.loading' | t }}</p>
+      </div>
+    }
+
+    @if (!isLoading && rows.length === 0) {
+      <div class="st__state">
+        <p>{{ 'common.noData' | t }}</p>
+      </div>
+    }
+
+    @if (!isLoading && rows.length > 0) {
+      <div class="st__table-scroll">
+        <table class="st__table">
+          <caption class="sr-only">{{ 'paymentMethods.title' | t }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'paymentMethods.method' | t }}</th>
+              <th scope="col">{{ 'paymentMethods.nameEn' | t }}</th>
+              <th scope="col">{{ 'paymentMethods.nameAr' | t }}</th>
+              <th scope="col">{{ 'paymentMethods.order' | t }}</th>
+              <th scope="col">{{ 'paymentMethods.enabled' | t }}</th>
+              <th scope="col">{{ 'common.actions' | t }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows; track row.method) {
+              <tr>
+                <td>
+                  <span class="st__strong">{{ row.code }}</span>
+                  <div class="st__muted">#{{ row.method }}</div>
+                </td>
+                <td>
+                  <input
+                    type="text"
+                    class="st__input st__input--ltr"
+                    dir="ltr"
+                    maxlength="200"
+                    [(ngModel)]="row.nameEn"
+                    [disabled]="!canEdit"
+                    [attr.aria-label]="'paymentMethods.nameEn' | t"
+                    />
+                </td>
+                <td>
+                  <input
+                    type="text"
+                    class="st__input"
+                    dir="rtl"
+                    maxlength="200"
+                    [(ngModel)]="row.nameAr"
+                    [disabled]="!canEdit"
+                    [attr.aria-label]="'paymentMethods.nameAr' | t"
+                    />
+                </td>
+                <td>
+                  <input
+                    type="number"
+                    class="st__input st__input--narrow"
+                    min="0"
+                    step="1"
+                    [(ngModel)]="row.sortOrder"
+                    [disabled]="!canEdit"
+                    [attr.aria-label]="'paymentMethods.order' | t"
+                    />
+                </td>
+                <td>
+                  <label class="st__switch">
+                    <input type="checkbox" [(ngModel)]="row.isEnabled" [disabled]="!canEdit" />
+                    <span class="st__switch-track" aria-hidden="true"></span>
+                    <span>{{ (row.isEnabled ? 'common.enabled' : 'common.disabled') | t }}</span>
+                  </label>
+                </td>
+                <td>
+                  @if (canEdit) {
+                    <div class="st__tabs">
+                      <button
+                        type="button"
+                        class="st__btn st__btn--primary"
+                        (click)="save(row)"
+                        [disabled]="!isDirty(row) || !isValid(row) || savingMethod !== null"
+                        >
+                        {{ (savingMethod === row.method ? 'common.saving' : 'common.save') | t }}
+                      </button>
+                      @if (isDirty(row)) {
+                        <button type="button" class="st__btn" (click)="reset(row)" [disabled]="savingMethod !== null">
+                          {{ 'common.cancel' | t }}
+                        </button>
+                      }
+                    </div>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  <p class="st__muted">{{ 'paymentMethods.hint' | t }}</p>
+</div>

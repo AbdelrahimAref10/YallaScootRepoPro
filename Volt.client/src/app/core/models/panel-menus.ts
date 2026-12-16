@@ -8,6 +8,8 @@ export interface DashboardMenuItem {
   groupKey?: string;
   /** Hidden unless the user's sub-role grants this permission. */
   permission?: string;
+  /** Live count shown next to the label (only 'panicAlerts' for now). */
+  badge?: 'panicAlerts';
 }
 
 export const ADMIN_MENU_ITEMS: DashboardMenuItem[] = [
@@ -27,7 +29,9 @@ export const ADMIN_MENU_ITEMS: DashboardMenuItem[] = [
   { labelKey: 'nav.systemUsers', route: '/main/users', icon: 'system-users', groupKey: 'nav.groupSystem', permission: Permissions.Admin.SystemUsers.View },
   { labelKey: 'nav.roles', route: '/main/roles', icon: 'roles', groupKey: 'nav.groupSystem', permission: Permissions.Admin.Roles.View },
   { labelKey: 'nav.support', route: '/main/support', icon: 'support', groupKey: 'nav.groupSystem', permission: Permissions.Admin.Support.View },
-  { labelKey: 'nav.website', route: '/main/website', icon: 'website', groupKey: 'nav.groupSystem', permission: Permissions.Admin.Support.View }
+  { labelKey: 'nav.website', route: '/main/website', icon: 'website', groupKey: 'nav.groupSystem', permission: Permissions.Admin.Support.View },
+  { labelKey: 'nav.paymentMethods', route: '/main/payment-methods', icon: 'payment', groupKey: 'nav.groupSystem', permission: Permissions.Admin.PaymentMethods.View },
+  { labelKey: 'nav.panicAlerts', route: '/main/panic-alerts', icon: 'panic', groupKey: 'nav.groupSystem', permission: Permissions.Admin.PanicAlerts.View, badge: 'panicAlerts' }
 ];
 
 export const MERCHANT_MENU_ITEMS: DashboardMenuItem[] = [

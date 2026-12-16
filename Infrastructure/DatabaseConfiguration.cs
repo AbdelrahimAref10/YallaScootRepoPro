@@ -90,6 +90,9 @@ namespace Infrastructure
             // Register Notification Service
             services.AddScoped<Infrastructure.Services.INotificationService, Infrastructure.Services.NotificationService>();
 
+            // Google / Apple ID token checks for customer sign-in (Apple keys cached in memory)
+            services.AddSingleton<Infrastructure.Services.IExternalTokenValidator, Infrastructure.Services.ExternalTokenValidator>();
+
             // Register DateTime Provider as Singleton (stateless service, can be used in middleware)
             services.AddSingleton<Domain.Common.IDateTimeProvider, Infrastructure.Services.DateTimeProvider>();
 

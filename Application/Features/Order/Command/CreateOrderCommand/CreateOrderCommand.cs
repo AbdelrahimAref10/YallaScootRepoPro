@@ -2,6 +2,7 @@ using Application.Features.Customer.Common;
 using Application.Features.Order.Common;
 using Application.Features.Order.DTOs;
 using Application.Features.Order.Services;
+using Application.Features.PaymentMethods.Common;
 using CSharpFunctionalExtensions;
 using Domain.Common;
 using Domain.Enums;
@@ -89,6 +90,13 @@ namespace Application.Features.Order.Command.CreateOrderCommand
             if (request.PaymentMethodId == (int)PaymentMethod.Cash && customer.CashBlock)
             {
                 return Result.Failure<OrderDto>("Payment method not allowed. Cash payment is blocked for this customer.");
+            }
+
+            // Switched off by the admin (Payment methods page). Admin-created orders are not checked.
+            var methodAvailable = await PaymentMethodAvailability.EnsureEnabledForCustomerAsync(_context, request.PaymentMethodId, cancellationToken);
+            if (methodAvailable.IsFailure)
+            {
+                return Result.Failure<OrderDto>(methodAvailable.Error);
             }
 
             var subCategory = await _context.SubCategories

@@ -40,6 +40,19 @@ namespace Application.Features.Auth.DTOs
         public List<string> Permissions { get; set; } = new List<string>();
     }
 
+    /// <summary>
+    /// Google / Apple sign-in. When <see cref="RequiresProfile"/> is false this is the normal customer
+    /// login payload. When it is true there is no account yet: token fields are empty and the app
+    /// collects the profile (prefilled with <see cref="Email"/> / <see cref="FullName"/>) and calls
+    /// external-register.
+    /// </summary>
+    public class ExternalLoginResponse : AuthResponse
+    {
+        public bool RequiresProfile { get; set; }
+        public string? Email { get; set; }
+        public string? FullName { get; set; }
+    }
+
     public class RegisterResponse
     {
         public int UserId { get; set; }

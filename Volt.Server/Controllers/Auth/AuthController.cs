@@ -1,4 +1,6 @@
 using Application.Features.Auth.Command.ActivateAccountCommand;
+using Application.Features.Auth.Command.ExternalLoginCommand;
+using Application.Features.Auth.Command.ExternalRegisterCommand;
 using Application.Features.Auth.Command.ForgetPasswordCommand;
 using Application.Features.Auth.Command.LoginCommand;
 using Application.Features.Auth.Command.RefreshTokenCommand;
@@ -40,6 +42,33 @@ namespace Volt.Server.Controllers.Auth
         [ProducesResponseType(typeof(RegisterResponse), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetail), StatusCodes.Status400BadRequest)]
         public async Task<IActionResult> Register([FromBody] RegisterCommand command)
+        {
+            var result = await _mediator.Send(command);
+            if (result.IsFailure)
+                return BadRequest(ProblemDetail.CreateProblemDetail(result.Error));
+            return Ok(result.Value);
+        }
+
+        /// <summary>
+        /// Customer sign-in with a Google / Apple ID token. Known account → the normal login payload
+        /// with requiresProfile false. Unknown → requiresProfile true with email / fullName and no token.
+        /// </summary>
+        [HttpPost("external-login")]
+        [ProducesResponseType(typeof(ExternalLoginResponse), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ProblemDetail), StatusCodes.Status400BadRequest)]
+        public async Task<IActionResult> ExternalLogin([FromBody] ExternalLoginCommand command)
+        {
+            var result = await _mediator.Send(command);
+            if (result.IsFailure)
+                return BadRequest(ProblemDetail.CreateProblemDetail(result.Error));
+            return Ok(result.Value);
+        }
+
+        /// <summary>Creates the customer for a Google / Apple account (no password) and signs in.</summary>
+        [HttpPost("external-register")]
+        [ProducesResponseType(typeof(ExternalLoginResponse), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ProblemDetail), StatusCodes.Status400BadRequest)]
+        public async Task<IActionResult> ExternalRegister([FromBody] ExternalRegisterCommand command)
         {
             var result = await _mediator.Send(command);
             if (result.IsFailure)
