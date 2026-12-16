@@ -10,7 +10,9 @@ namespace Infrastructure.Services
             string message,
             NotificationType notificationType,
             int? orderId = null,
-            string? orderCode = null);
+            string? orderCode = null,
+            string? titleAr = null,
+            string? messageAr = null);
     }
 }
 

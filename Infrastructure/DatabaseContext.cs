@@ -56,6 +56,7 @@ namespace Infrastructure
         public DbSet<AdminNotification> AdminNotifications { get; set; }
         public DbSet<MerchantNotification> MerchantNotifications { get; set; }
         public DbSet<Support> Supports { get; set; }
+        public DbSet<SiteContent> SiteContents { get; set; }
         public DbSet<MerchantOrder> MerchantOrders { get; set; }
         public DbSet<MerchantOrderPaymentDetail> MerchantOrderPaymentDetails { get; set; }
         public DbSet<DeliveryMenOrder> DeliveryMenOrders { get; set; }

@@ -61,6 +61,11 @@ namespace Infrastructure.Migrations
                         .HasColumnType("nvarchar(2000)")
                         .HasColumnName("Message");
 
+                    b.Property<string>("MessageAr")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)")
+                        .HasColumnName("MessageAr");
+
                     b.Property<int>("NotificationType")
                         .HasColumnType("int")
                         .HasColumnName("NotificationType");
@@ -82,6 +87,11 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)")
                         .HasColumnName("Title");
+
+                    b.Property<string>("TitleAr")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("TitleAr");
 
                     b.HasKey("AdminNotificationId");
 
@@ -1353,6 +1363,11 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
 
+                    b.Property<string>("MessageAr")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)")
+                        .HasColumnName("MessageAr");
+
                     b.Property<int>("NotificationType")
                         .HasColumnType("int");
 
@@ -1366,6 +1381,11 @@ namespace Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("TitleAr")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("TitleAr");
 
                     b.HasKey("MerchantNotificationId");
 
@@ -2577,6 +2597,77 @@ namespace Infrastructure.Migrations
                         .HasDatabaseName("IX_VO_Shift_CityId");
 
                     b.ToTable("VO_Shift", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Models.SiteContent", b =>
+                {
+                    b.Property<int>("SiteContentId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SiteContentId"));
+
+                    b.Property<string>("BiographyBodyDe")
+                        .HasMaxLength(8000)
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("BiographyBodyEn")
+                        .HasMaxLength(8000)
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("BiographyBodyRu")
+                        .HasMaxLength(8000)
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("BiographyImageUrls")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("BiographyTitleDe")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("BiographyTitleEn")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("BiographyTitleRu")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CustomerAppStoreUrl")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("CustomerPlayStoreUrl")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateTime>("LastModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RiderAppStoreUrl")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("RiderPlayStoreUrl")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.HasKey("SiteContentId");
+
+                    b.ToTable("VO_SiteContent", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Models.SubCategory", b =>

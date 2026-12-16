@@ -131,7 +131,9 @@ namespace Application.Features.Order.Command.PayPalPaymentCommands.CompletePayPa
                     "PayPal payment completed",
                     $"PayPal payment captured for order #{order.OrderCode}.",
                     NotificationType.OrderUpdated,
-                    cancellationToken: cancellationToken);
+                    cancellationToken: cancellationToken,
+                    titleAr: "تم الدفع بـ PayPal",
+                    messageAr: $"اتحصّل دفع PayPal للطلب #{order.OrderCode}.");
 
                 return Result.Success(new CompletePayPalPaymentResponseDto
                 {

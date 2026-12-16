@@ -89,7 +89,9 @@ namespace Application.Features.Order.Command.RejectMerchantOrderCommand
                 $"Merchant {merchant.FullName} rejected order #{order.OrderCode}.",
                 NotificationType.OrderMerchantPending,
                 new[] { merchant.MerchantId },
-                cancellationToken: cancellationToken);
+                cancellationToken: cancellationToken,
+                titleAr: "التاجر رفض الطلب",
+                messageAr: $"التاجر {merchant.FullName} رفض الطلب #{order.OrderCode}.");
 
             return Result.Success(true);
         }

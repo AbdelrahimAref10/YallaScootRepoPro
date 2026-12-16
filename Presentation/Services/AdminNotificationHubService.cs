@@ -27,7 +27,9 @@ namespace Presentation.Services
             string message,
             NotificationType notificationType,
             int? orderId = null,
-            string? orderCode = null)
+            string? orderCode = null,
+            string? titleAr = null,
+            string? messageAr = null)
         {
             try
             {
@@ -36,6 +38,8 @@ namespace Presentation.Services
                 {
                     Title = title,
                     Message = message,
+                    TitleAr = titleAr,
+                    MessageAr = messageAr,
                     NotificationType = notificationType,
                     OrderId = orderId
                 };
@@ -56,6 +60,8 @@ namespace Presentation.Services
                     AdminNotificationId = notification.AdminNotificationId,
                     Title = notification.Title,
                     Message = notification.Message,
+                    TitleAr = notification.TitleAr,
+                    MessageAr = notification.MessageAr,
                     OrderId = notification.OrderId,
                     OrderCode = orderCode,
                     NotificationType = notification.NotificationType,

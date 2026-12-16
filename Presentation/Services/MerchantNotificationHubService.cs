@@ -31,7 +31,9 @@ namespace Presentation.Services
             string message,
             NotificationType notificationType,
             int? orderId = null,
-            string? orderCode = null)
+            string? orderCode = null,
+            string? titleAr = null,
+            string? messageAr = null)
         {
             try
             {
@@ -46,7 +48,9 @@ namespace Presentation.Services
                         message,
                         notificationType,
                         orderId,
-                        "System")).ToList();
+                        "System",
+                        titleAr,
+                        messageAr)).ToList();
 
                 _context.MerchantNotifications.AddRange(notifications);
                 await _context.SaveChangesAsync();
@@ -59,6 +63,8 @@ namespace Presentation.Services
                         MerchantId = notification.MerchantId,
                         Title = notification.Title,
                         Message = notification.Message,
+                        TitleAr = notification.TitleAr,
+                        MessageAr = notification.MessageAr,
                         OrderId = notification.OrderId,
                         OrderCode = orderCode,
                         NotificationType = notification.NotificationType,

@@ -7,6 +7,9 @@ export interface AdminNotificationDto {
   adminNotificationId: number;
   title: string;
   message: string;
+  /** Arabic copy; missing on notifications sent before it existed. */
+  titleAr?: string | null;
+  messageAr?: string | null;
   orderId?: number;
   orderCode?: string;
   notificationType: number;
@@ -21,6 +24,9 @@ export interface MerchantNotificationDto {
   merchantId: number;
   title: string;
   message: string;
+  /** Arabic copy; missing on notifications sent before it existed. */
+  titleAr?: string | null;
+  messageAr?: string | null;
   orderId?: number;
   orderCode?: string;
   notificationType: number;

@@ -10,6 +10,9 @@ export interface MerchantNotification {
   merchantId: number;
   title: string;
   message: string;
+  /** Arabic copy; missing on notifications sent before it existed. */
+  titleAr?: string | null;
+  messageAr?: string | null;
   orderId?: number;
   orderCode?: string;
   notificationType: number;
@@ -131,6 +134,8 @@ export class MerchantNotificationService {
       merchantId: dto.merchantId,
       title: dto.title,
       message: dto.message,
+      titleAr: dto.titleAr,
+      messageAr: dto.messageAr,
       orderId: dto.orderId,
       orderCode: dto.orderCode,
       notificationType: dto.notificationType,

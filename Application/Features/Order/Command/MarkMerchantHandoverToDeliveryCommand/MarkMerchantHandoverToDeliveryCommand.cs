@@ -120,7 +120,9 @@ namespace Application.Features.Order.Command.MarkMerchantHandoverToDeliveryComma
                 "Merchant handover",
                 $"Vehicles were handed over to delivery on order #{order.OrderCode}.",
                 NotificationType.OrderUpdated,
-                cancellationToken: cancellationToken);
+                cancellationToken: cancellationToken,
+                titleAr: "التاجر سلّم المركبات",
+                messageAr: $"التاجر سلّم المركبات للمندوب في الطلب #{order.OrderCode}.");
 
             return Result.Success(true);
         }

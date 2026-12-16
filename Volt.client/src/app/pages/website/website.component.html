@@ -1,0 +1,174 @@
+<div class="entity-form">
+  <div class="entity-form__top">
+    <div class="entity-form__intro">
+      <div>
+        <h1 class="entity-form__title">{{ 'website.title' | t }}</h1>
+        <p class="entity-form__subtitle">{{ 'website.subtitle' | t }}</p>
+      </div>
+    </div>
+
+    @if (!isLoading) {
+      <div class="entity-form__top-actions">
+        <a class="entity-form__btn entity-form__btn--ghost" href="/" target="_blank" rel="noopener">
+          {{ 'website.openLanding' | t }}
+        </a>
+        <ng-container *appHasPermission="'Admin.Support.Edit'">
+          <button
+            type="button"
+            class="entity-form__btn entity-form__btn--primary"
+            (click)="onSubmit()"
+            [disabled]="isSaving || isReadingImages"
+            >
+            {{ isSaving ? ('common.saving' | t) : ('common.save' | t) }}
+          </button>
+        </ng-container>
+      </div>
+    }
+  </div>
+
+  @if (successMessage) {
+    <div class="entity-form__alert entity-form__alert--ok" role="status">{{ successMessage }}</div>
+  }
+  @if (errorMessage) {
+    <div class="entity-form__alert" role="alert">{{ errorMessage }}</div>
+  }
+
+  @if (isLoading) {
+    <div class="entity-form__loading">
+      <div class="entity-form__spinner" aria-hidden="true"></div>
+      <p>{{ 'common.loading' | t }}</p>
+    </div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="entity-form__shell entity-form__shell--stack">
+      <!-- App downloads -->
+      <section class="entity-form__card">
+        <div class="entity-form__card-head">
+          <p class="entity-form__card-kicker">{{ 'website.appsKicker' | t }}</p>
+          <h2 class="entity-form__card-title">{{ 'website.appsTitle' | t }}</h2>
+          <p class="entity-form__card-text">{{ 'website.appsText' | t }}</p>
+        </div>
+        <div class="entity-form__card-body">
+          <div class="ws-links">
+            @for (link of storeLinks; track link.control) {
+              <div class="entity-form__field">
+                <label class="entity-form__label" [for]="'ws-' + link.control">{{ link.labelKey | t }}</label>
+                <input
+                  [id]="'ws-' + link.control"
+                  type="url"
+                  inputmode="url"
+                  class="entity-form__input"
+                  [formControlName]="link.control"
+                  [placeholder]="link.placeholder"
+                  dir="ltr"
+                  />
+                @if (control(link.control)?.invalid && control(link.control)?.touched) {
+                  <p class="entity-form__error">{{ 'website.linkInvalid' | t }}</p>
+                } @else if (!control(link.control)?.value) {
+                  <p class="entity-form__hint">{{ 'website.linkEmptyHint' | t }}</p>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- Biography -->
+      <section class="entity-form__card">
+        <div class="entity-form__card-head">
+          <p class="entity-form__card-kicker">{{ 'website.bioKicker' | t }}</p>
+          <h2 class="entity-form__card-title">{{ 'website.bioTitle' | t }}</h2>
+          <p class="entity-form__card-text">{{ 'website.bioText' | t }}</p>
+        </div>
+        <div class="entity-form__card-body">
+          <div class="ws-tabs" role="tablist" [attr.aria-label]="'website.bioLanguage' | t">
+            @for (lang of bioLangs; track lang.code) {
+              <button
+                type="button"
+                role="tab"
+                class="ws-tab"
+                [class.ws-tab--active]="activeLang === lang.code"
+                [attr.aria-selected]="activeLang === lang.code"
+                (click)="activeLang = lang.code"
+                >
+                {{ lang.labelKey | t }}
+                @if (hasText(lang.code)) {
+                  <span class="ws-tab__dot" aria-hidden="true"></span>
+                }
+              </button>
+            }
+          </div>
+
+          @for (lang of bioLangs; track lang.code) {
+            @if (activeLang === lang.code) {
+              <div class="ws-lang" role="tabpanel">
+                @if (lang.code !== 'En') {
+                  <p class="entity-form__hint">{{ 'website.fallbackHint' | t }}</p>
+                }
+                <div class="entity-form__field">
+                  <label class="entity-form__label" [for]="'ws-title-' + lang.code">{{ 'website.bioHeading' | t }}</label>
+                  <input
+                    [id]="'ws-title-' + lang.code"
+                    type="text"
+                    class="entity-form__input"
+                    dir="ltr"
+                    maxlength="200"
+                    [formControlName]="titleControl(lang.code)"
+                    [placeholder]="'website.bioHeadingPlaceholder' | t"
+                    />
+                </div>
+                <div class="entity-form__field">
+                  <label class="entity-form__label" [for]="'ws-body-' + lang.code">{{ 'website.bioBody' | t }}</label>
+                  <textarea
+                    [id]="'ws-body-' + lang.code"
+                    class="entity-form__textarea ws-body"
+                    rows="9"
+                    dir="ltr"
+                    maxlength="8000"
+                    [formControlName]="bodyControl(lang.code)"
+                    [placeholder]="'website.bioBodyPlaceholder' | t"
+                  ></textarea>
+                  <p class="entity-form__hint">{{ 'website.bioBodyHint' | t }}</p>
+                </div>
+              </div>
+            }
+          }
+
+          <div class="entity-form__field">
+            <span class="entity-form__label">{{ 'website.photos' | t }}</span>
+            <p class="entity-form__hint">{{ 'website.photosHint' | t: { max: maxImages } }}</p>
+            <div class="ws-photos">
+              @for (image of images; track image.src; let i = $index; let first = $first; let last = $last) {
+                <figure class="ws-photo" [class.ws-photo--cover]="first">
+                  <img [src]="image.src" [alt]="'website.photoAlt' | t: { n: i + 1 }" />
+                  @if (first) {
+                    <span class="ws-photo__badge">{{ 'website.cover' | t }}</span>
+                  }
+                  <div class="ws-photo__actions">
+                    <button type="button" (click)="moveImage(i, -1)" [disabled]="first" [attr.aria-label]="'website.moveEarlier' | t">
+                      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                    </button>
+                    <button type="button" (click)="moveImage(i, 1)" [disabled]="last" [attr.aria-label]="'website.moveLater' | t">
+                      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    </button>
+                    <button type="button" class="ws-photo__remove" (click)="removeImage(i)" [attr.aria-label]="'website.removePhoto' | t">
+                      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                  </div>
+                </figure>
+              }
+              @if (images.length < maxImages) {
+                <label class="entity-form__upload ws-photo ws-photo--add" for="ws-photo-input">
+                  <input id="ws-photo-input" type="file" accept="image/*" multiple (change)="onImagesSelected($event)" />
+                  <span class="entity-form__upload-icon" aria-hidden="true">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 4v16m8-8H4"/></svg>
+                  </span>
+                  <strong>{{ isReadingImages ? ('common.loading' | t) : ('website.addPhotos' | t) }}</strong>
+                </label>
+              }
+            </div>
+          </div>
+        </div>
+      </section>
+    </form>
+  }
+</div>

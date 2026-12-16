@@ -2299,6 +2299,75 @@ export class MerchantClient {
 @Injectable({
     providedIn: 'root'
 })
+export class SiteContentClient {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    get(): Observable<SiteContentDto> {
+        let url_ = this.baseUrl + "/api/general/SiteContent";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGet(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGet(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<SiteContentDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<SiteContentDto>;
+        }));
+    }
+
+    protected processGet(response: HttpResponseBase): Observable<SiteContentDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = SiteContentDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ProblemDetail.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
+@Injectable({
+    providedIn: 'root'
+})
 export class DeliveryNotificationClient {
     private http: HttpClient;
     private baseUrl: string;
@@ -8121,6 +8190,69 @@ export class AdminOrderClient {
         return _observableOf(null as any);
     }
 
+    acceptForMerchant(orderId: number, command: AdminAcceptMerchantOrderCommand): Observable<boolean> {
+        let url_ = this.baseUrl + "/api/admin/AdminOrder/{orderId}/AcceptForMerchant";
+        if (orderId === undefined || orderId === null)
+            throw new Error("The parameter 'orderId' must be defined.");
+        url_ = url_.replace("{orderId}", encodeURIComponent("" + orderId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(command);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processAcceptForMerchant(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processAcceptForMerchant(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<boolean>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<boolean>;
+        }));
+    }
+
+    protected processAcceptForMerchant(response: HttpResponseBase): Observable<boolean> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+                result200 = resultData200 !== undefined ? resultData200 : <any>null;
+    
+            return _observableOf(result200);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ProblemDetail.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
     reassignMerchant(orderId: number, command: ReassignMerchantOrderCommand): Observable<boolean> {
         let url_ = this.baseUrl + "/api/admin/AdminOrder/{orderId}/ReassignMerchant";
         if (orderId === undefined || orderId === null)
@@ -9618,6 +9750,134 @@ export class AdminSettlementClient {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
             result200 = SettlementVoucherDetailDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ProblemDetail.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class AdminSiteContentClient {
+    private http: HttpClient;
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+        this.http = http;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    get(): Observable<SiteContentDto> {
+        let url_ = this.baseUrl + "/api/admin/AdminSiteContent";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGet(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGet(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<SiteContentDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<SiteContentDto>;
+        }));
+    }
+
+    protected processGet(response: HttpResponseBase): Observable<SiteContentDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = SiteContentDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ProblemDetail.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    update(command: UpdateSiteContentCommand): Observable<SiteContentDto> {
+        let url_ = this.baseUrl + "/api/admin/AdminSiteContent";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(command);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processUpdate(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processUpdate(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<SiteContentDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<SiteContentDto>;
+        }));
+    }
+
+    protected processUpdate(response: HttpResponseBase): Observable<SiteContentDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = SiteContentDto.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status === 400) {
@@ -13855,6 +14115,8 @@ export class MerchantNotificationDto {
     merchantId!: number;
     title!: string;
     message!: string;
+    titleAr!: string | null;
+    messageAr!: string | null;
     orderId!: number | null;
     orderCode!: string | null;
     notificationType!: NotificationType;
@@ -13868,6 +14130,8 @@ export class MerchantNotificationDto {
             this.merchantId = _data["merchantId"] !== undefined ? _data["merchantId"] : <any>null;
             this.title = _data["title"] !== undefined ? _data["title"] : <any>null;
             this.message = _data["message"] !== undefined ? _data["message"] : <any>null;
+            this.titleAr = _data["titleAr"] !== undefined ? _data["titleAr"] : <any>null;
+            this.messageAr = _data["messageAr"] !== undefined ? _data["messageAr"] : <any>null;
             this.orderId = _data["orderId"] !== undefined ? _data["orderId"] : <any>null;
             this.orderCode = _data["orderCode"] !== undefined ? _data["orderCode"] : <any>null;
             this.notificationType = _data["notificationType"] !== undefined ? _data["notificationType"] : <any>null;
@@ -13890,6 +14154,8 @@ export class MerchantNotificationDto {
         data["merchantId"] = this.merchantId !== undefined ? this.merchantId : <any>null;
         data["title"] = this.title !== undefined ? this.title : <any>null;
         data["message"] = this.message !== undefined ? this.message : <any>null;
+        data["titleAr"] = this.titleAr !== undefined ? this.titleAr : <any>null;
+        data["messageAr"] = this.messageAr !== undefined ? this.messageAr : <any>null;
         data["orderId"] = this.orderId !== undefined ? this.orderId : <any>null;
         data["orderCode"] = this.orderCode !== undefined ? this.orderCode : <any>null;
         data["notificationType"] = this.notificationType !== undefined ? this.notificationType : <any>null;
@@ -15826,6 +16092,73 @@ export class MerchantLookupDto {
         data["fullName"] = this.fullName !== undefined ? this.fullName : <any>null;
         data["mobileNumber"] = this.mobileNumber !== undefined ? this.mobileNumber : <any>null;
         data["cashOnReceive"] = this.cashOnReceive !== undefined ? this.cashOnReceive : <any>null;
+        return data;
+    }
+}
+
+export class SiteContentDto {
+    customerAppStoreUrl!: string | null;
+    customerPlayStoreUrl!: string | null;
+    riderAppStoreUrl!: string | null;
+    riderPlayStoreUrl!: string | null;
+    biographyTitleEn!: string | null;
+    biographyTitleDe!: string | null;
+    biographyTitleRu!: string | null;
+    biographyBodyEn!: string | null;
+    biographyBodyDe!: string | null;
+    biographyBodyRu!: string | null;
+    biographyImageUrls!: string[];
+    lastModifiedDate!: Date | null;
+
+    init(_data?: any) {
+        if (_data) {
+            this.customerAppStoreUrl = _data["customerAppStoreUrl"] !== undefined ? _data["customerAppStoreUrl"] : <any>null;
+            this.customerPlayStoreUrl = _data["customerPlayStoreUrl"] !== undefined ? _data["customerPlayStoreUrl"] : <any>null;
+            this.riderAppStoreUrl = _data["riderAppStoreUrl"] !== undefined ? _data["riderAppStoreUrl"] : <any>null;
+            this.riderPlayStoreUrl = _data["riderPlayStoreUrl"] !== undefined ? _data["riderPlayStoreUrl"] : <any>null;
+            this.biographyTitleEn = _data["biographyTitleEn"] !== undefined ? _data["biographyTitleEn"] : <any>null;
+            this.biographyTitleDe = _data["biographyTitleDe"] !== undefined ? _data["biographyTitleDe"] : <any>null;
+            this.biographyTitleRu = _data["biographyTitleRu"] !== undefined ? _data["biographyTitleRu"] : <any>null;
+            this.biographyBodyEn = _data["biographyBodyEn"] !== undefined ? _data["biographyBodyEn"] : <any>null;
+            this.biographyBodyDe = _data["biographyBodyDe"] !== undefined ? _data["biographyBodyDe"] : <any>null;
+            this.biographyBodyRu = _data["biographyBodyRu"] !== undefined ? _data["biographyBodyRu"] : <any>null;
+            if (Array.isArray(_data["biographyImageUrls"])) {
+                this.biographyImageUrls = [] as any;
+                for (let item of _data["biographyImageUrls"])
+                    this.biographyImageUrls!.push(item);
+            }
+            else {
+                this.biographyImageUrls = <any>null;
+            }
+            this.lastModifiedDate = _data["lastModifiedDate"] ? new Date(_data["lastModifiedDate"].toString()) : <any>null;
+        }
+    }
+
+    static fromJS(data: any): SiteContentDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new SiteContentDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["customerAppStoreUrl"] = this.customerAppStoreUrl !== undefined ? this.customerAppStoreUrl : <any>null;
+        data["customerPlayStoreUrl"] = this.customerPlayStoreUrl !== undefined ? this.customerPlayStoreUrl : <any>null;
+        data["riderAppStoreUrl"] = this.riderAppStoreUrl !== undefined ? this.riderAppStoreUrl : <any>null;
+        data["riderPlayStoreUrl"] = this.riderPlayStoreUrl !== undefined ? this.riderPlayStoreUrl : <any>null;
+        data["biographyTitleEn"] = this.biographyTitleEn !== undefined ? this.biographyTitleEn : <any>null;
+        data["biographyTitleDe"] = this.biographyTitleDe !== undefined ? this.biographyTitleDe : <any>null;
+        data["biographyTitleRu"] = this.biographyTitleRu !== undefined ? this.biographyTitleRu : <any>null;
+        data["biographyBodyEn"] = this.biographyBodyEn !== undefined ? this.biographyBodyEn : <any>null;
+        data["biographyBodyDe"] = this.biographyBodyDe !== undefined ? this.biographyBodyDe : <any>null;
+        data["biographyBodyRu"] = this.biographyBodyRu !== undefined ? this.biographyBodyRu : <any>null;
+        if (Array.isArray(this.biographyImageUrls)) {
+            data["biographyImageUrls"] = [];
+            for (let item of this.biographyImageUrls)
+                data["biographyImageUrls"].push(item);
+        }
+        data["lastModifiedDate"] = this.lastModifiedDate ? this.lastModifiedDate.toISOString() : <any>null;
         return data;
     }
 }
@@ -19652,6 +19985,8 @@ export class AdminNotificationDto {
     adminNotificationId!: number;
     title!: string;
     message!: string;
+    titleAr!: string | null;
+    messageAr!: string | null;
     orderId!: number | null;
     orderCode!: string | null;
     notificationType!: NotificationType;
@@ -19665,6 +20000,8 @@ export class AdminNotificationDto {
             this.adminNotificationId = _data["adminNotificationId"] !== undefined ? _data["adminNotificationId"] : <any>null;
             this.title = _data["title"] !== undefined ? _data["title"] : <any>null;
             this.message = _data["message"] !== undefined ? _data["message"] : <any>null;
+            this.titleAr = _data["titleAr"] !== undefined ? _data["titleAr"] : <any>null;
+            this.messageAr = _data["messageAr"] !== undefined ? _data["messageAr"] : <any>null;
             this.orderId = _data["orderId"] !== undefined ? _data["orderId"] : <any>null;
             this.orderCode = _data["orderCode"] !== undefined ? _data["orderCode"] : <any>null;
             this.notificationType = _data["notificationType"] !== undefined ? _data["notificationType"] : <any>null;
@@ -19687,6 +20024,8 @@ export class AdminNotificationDto {
         data["adminNotificationId"] = this.adminNotificationId !== undefined ? this.adminNotificationId : <any>null;
         data["title"] = this.title !== undefined ? this.title : <any>null;
         data["message"] = this.message !== undefined ? this.message : <any>null;
+        data["titleAr"] = this.titleAr !== undefined ? this.titleAr : <any>null;
+        data["messageAr"] = this.messageAr !== undefined ? this.messageAr : <any>null;
         data["orderId"] = this.orderId !== undefined ? this.orderId : <any>null;
         data["orderCode"] = this.orderCode !== undefined ? this.orderCode : <any>null;
         data["notificationType"] = this.notificationType !== undefined ? this.notificationType : <any>null;
@@ -21012,6 +21351,46 @@ export class SendOrderToMerchantsCommand {
     }
 }
 
+export class AdminAcceptMerchantOrderCommand {
+    orderId!: number;
+    merchantId!: number;
+    confirmedVehicleIds!: number[] | null;
+
+    init(_data?: any) {
+        if (_data) {
+            this.orderId = _data["orderId"] !== undefined ? _data["orderId"] : <any>null;
+            this.merchantId = _data["merchantId"] !== undefined ? _data["merchantId"] : <any>null;
+            if (Array.isArray(_data["confirmedVehicleIds"])) {
+                this.confirmedVehicleIds = [] as any;
+                for (let item of _data["confirmedVehicleIds"])
+                    this.confirmedVehicleIds!.push(item);
+            }
+            else {
+                this.confirmedVehicleIds = <any>null;
+            }
+        }
+    }
+
+    static fromJS(data: any): AdminAcceptMerchantOrderCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new AdminAcceptMerchantOrderCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["orderId"] = this.orderId !== undefined ? this.orderId : <any>null;
+        data["merchantId"] = this.merchantId !== undefined ? this.merchantId : <any>null;
+        if (Array.isArray(this.confirmedVehicleIds)) {
+            data["confirmedVehicleIds"] = [];
+            for (let item of this.confirmedVehicleIds)
+                data["confirmedVehicleIds"].push(item);
+        }
+        return data;
+    }
+}
+
 export class ReassignMerchantOrderCommand {
     orderId!: number;
     oldMerchantId!: number;
@@ -21640,6 +22019,70 @@ export class PagedResultOfSettlementVoucherDto {
         data["totalPages"] = this.totalPages !== undefined ? this.totalPages : <any>null;
         data["hasPreviousPage"] = this.hasPreviousPage !== undefined ? this.hasPreviousPage : <any>null;
         data["hasNextPage"] = this.hasNextPage !== undefined ? this.hasNextPage : <any>null;
+        return data;
+    }
+}
+
+export class UpdateSiteContentCommand {
+    customerAppStoreUrl!: string | null;
+    customerPlayStoreUrl!: string | null;
+    riderAppStoreUrl!: string | null;
+    riderPlayStoreUrl!: string | null;
+    biographyTitleEn!: string | null;
+    biographyTitleDe!: string | null;
+    biographyTitleRu!: string | null;
+    biographyBodyEn!: string | null;
+    biographyBodyDe!: string | null;
+    biographyBodyRu!: string | null;
+    biographyImages!: string[];
+
+    init(_data?: any) {
+        if (_data) {
+            this.customerAppStoreUrl = _data["customerAppStoreUrl"] !== undefined ? _data["customerAppStoreUrl"] : <any>null;
+            this.customerPlayStoreUrl = _data["customerPlayStoreUrl"] !== undefined ? _data["customerPlayStoreUrl"] : <any>null;
+            this.riderAppStoreUrl = _data["riderAppStoreUrl"] !== undefined ? _data["riderAppStoreUrl"] : <any>null;
+            this.riderPlayStoreUrl = _data["riderPlayStoreUrl"] !== undefined ? _data["riderPlayStoreUrl"] : <any>null;
+            this.biographyTitleEn = _data["biographyTitleEn"] !== undefined ? _data["biographyTitleEn"] : <any>null;
+            this.biographyTitleDe = _data["biographyTitleDe"] !== undefined ? _data["biographyTitleDe"] : <any>null;
+            this.biographyTitleRu = _data["biographyTitleRu"] !== undefined ? _data["biographyTitleRu"] : <any>null;
+            this.biographyBodyEn = _data["biographyBodyEn"] !== undefined ? _data["biographyBodyEn"] : <any>null;
+            this.biographyBodyDe = _data["biographyBodyDe"] !== undefined ? _data["biographyBodyDe"] : <any>null;
+            this.biographyBodyRu = _data["biographyBodyRu"] !== undefined ? _data["biographyBodyRu"] : <any>null;
+            if (Array.isArray(_data["biographyImages"])) {
+                this.biographyImages = [] as any;
+                for (let item of _data["biographyImages"])
+                    this.biographyImages!.push(item);
+            }
+            else {
+                this.biographyImages = <any>null;
+            }
+        }
+    }
+
+    static fromJS(data: any): UpdateSiteContentCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new UpdateSiteContentCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["customerAppStoreUrl"] = this.customerAppStoreUrl !== undefined ? this.customerAppStoreUrl : <any>null;
+        data["customerPlayStoreUrl"] = this.customerPlayStoreUrl !== undefined ? this.customerPlayStoreUrl : <any>null;
+        data["riderAppStoreUrl"] = this.riderAppStoreUrl !== undefined ? this.riderAppStoreUrl : <any>null;
+        data["riderPlayStoreUrl"] = this.riderPlayStoreUrl !== undefined ? this.riderPlayStoreUrl : <any>null;
+        data["biographyTitleEn"] = this.biographyTitleEn !== undefined ? this.biographyTitleEn : <any>null;
+        data["biographyTitleDe"] = this.biographyTitleDe !== undefined ? this.biographyTitleDe : <any>null;
+        data["biographyTitleRu"] = this.biographyTitleRu !== undefined ? this.biographyTitleRu : <any>null;
+        data["biographyBodyEn"] = this.biographyBodyEn !== undefined ? this.biographyBodyEn : <any>null;
+        data["biographyBodyDe"] = this.biographyBodyDe !== undefined ? this.biographyBodyDe : <any>null;
+        data["biographyBodyRu"] = this.biographyBodyRu !== undefined ? this.biographyBodyRu : <any>null;
+        if (Array.isArray(this.biographyImages)) {
+            data["biographyImages"] = [];
+            for (let item of this.biographyImages)
+                data["biographyImages"].push(item);
+        }
         return data;
     }
 }

@@ -38,6 +38,7 @@ namespace Application.Features.Reports.Admin
                     o.CreatedDate,
                     Customer = o.Customer.FullName,
                     City = o.City.Name,
+                    Merchants = o.OrderVehicles.Select(v => v.Vehicle.Merchant.FullName).Distinct().ToList(),
                     o.OrderState,
                     o.PaymentMethodId,
                     PaymentState = o.OrderPayments.OrderByDescending(p => p.Id).Select(p => (PaymentState?)p.State).FirstOrDefault(),
@@ -64,7 +65,7 @@ namespace Application.Features.Reports.Admin
                 byOrder[orderId].Where(j => j.PartyType == party && j.Direction == direction && kinds.Contains(j.EntryKind)).Sum(j => j.Amount);
 
             var b = new ReportBuilder(Key, "Orders details")
-                .Text("orderCode", "Order").DateTime("date", "Date").Text("customer", "Customer").Text("city", "City")
+                .Text("orderCode", "Order").DateTime("date", "Date").Text("customer", "Customer").Text("merchant", "Merchant").Text("city", "City")
                 .Badge("orderState", "Status").Badge("paymentMethod", "Payment").Badge("paymentState", "Payment status")
                 .Number("vehicles", "Vehicles")
                 .Money("subTotal", "Rental").Money("deliveryFees", "Delivery fees").Money("serviceFees", "Service fees")
@@ -88,6 +89,7 @@ namespace Application.Features.Reports.Admin
                     ["orderCode"] = o.OrderCode,
                     ["date"] = o.CreatedDate,
                     ["customer"] = o.Customer,
+                    ["merchant"] = string.Join(", ", o.Merchants),
                     ["city"] = o.City,
                     ["orderState"] = o.OrderState.ToString(),
                     ["paymentMethod"] = ((PaymentMethod)o.PaymentMethodId).ToString(),

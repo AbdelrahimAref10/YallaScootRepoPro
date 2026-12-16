@@ -26,6 +26,16 @@ namespace Infrastructure.MappingConfiguration
                 .HasMaxLength(2000)
                 .IsRequired();
 
+            builder.Property(an => an.TitleAr)
+                .HasColumnName("TitleAr")
+                .HasMaxLength(500)
+                .IsRequired(false);
+
+            builder.Property(an => an.MessageAr)
+                .HasColumnName("MessageAr")
+                .HasMaxLength(2000)
+                .IsRequired(false);
+
             builder.Property(an => an.OrderId)
                 .HasColumnName("OrderId")
                 .IsRequired(false);

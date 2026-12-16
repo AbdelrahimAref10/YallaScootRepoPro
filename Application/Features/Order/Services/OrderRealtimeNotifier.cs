@@ -16,7 +16,9 @@ namespace Application.Features.Order.Services
             NotificationType notificationType,
             IEnumerable<int>? merchantIds = null,
             bool notifyMerchants = true,
-            CancellationToken cancellationToken = default);
+            CancellationToken cancellationToken = default,
+            string? titleAr = null,
+            string? messageAr = null);
     }
 
     public class OrderRealtimeNotifier : IOrderRealtimeNotifier
@@ -42,7 +44,9 @@ namespace Application.Features.Order.Services
             NotificationType notificationType,
             IEnumerable<int>? merchantIds = null,
             bool notifyMerchants = true,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default,
+            string? titleAr = null,
+            string? messageAr = null)
         {
             var orderCode = await _context.Orders
                 .AsNoTracking()
@@ -57,7 +61,9 @@ namespace Application.Features.Order.Services
                     message,
                     notificationType,
                     orderId,
-                    orderCode);
+                    orderCode,
+                    titleAr,
+                    messageAr);
             }
             catch
             {
@@ -103,7 +109,9 @@ namespace Application.Features.Order.Services
                     message,
                     notificationType,
                     orderId,
-                    orderCode);
+                    orderCode,
+                    titleAr,
+                    messageAr);
             }
             catch
             {

@@ -258,7 +258,9 @@ namespace Application.Features.Order.Command.AssignDeliveryToOrderCommand
                 "Delivery assigned",
                 $"Delivery was assigned on order #{order.OrderCode}.",
                 NotificationType.OrderUpdated,
-                cancellationToken: cancellationToken);
+                cancellationToken: cancellationToken,
+                titleAr: "تم تعيين مندوب",
+                messageAr: $"اتعيّن مندوب توصيل للطلب #{order.OrderCode}.");
 
             foreach (var group in assigned.GroupBy(a => (a.DeliveryId, a.Leg)))
             {

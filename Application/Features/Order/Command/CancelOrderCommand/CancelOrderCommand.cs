@@ -185,7 +185,9 @@ namespace Application.Features.Order.Command.CancelOrderCommand
                 "Order Cancelled",
                 $"Order #{order.OrderCode} has been cancelled",
                 NotificationType.OrderCancelled,
-                cancellationToken: cancellationToken);
+                cancellationToken: cancellationToken,
+                titleAr: "تم إلغاء الطلب",
+                messageAr: $"الطلب #{order.OrderCode} اتلغى.");
 
             return Result.Success(true);
         }

@@ -141,7 +141,9 @@ namespace Application.Features.Order.Command.RejectOrderCommand
                 "Order Rejected",
                 $"Order #{order.OrderCode} was rejected by admin (no cancellation fee)",
                 NotificationType.OrderCancelled,
-                cancellationToken: cancellationToken);
+                cancellationToken: cancellationToken,
+                titleAr: "تم رفض الطلب",
+                messageAr: $"الأدمن رفض الطلب #{order.OrderCode} (من غير رسوم إلغاء).");
 
             return Result.Success(true);
         }

@@ -2,17 +2,20 @@ import { Component, HostListener, ViewEncapsulation } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { NavbarComponent } from './components/navbar/navbar.component';
 import { HeroComponent } from './components/hero/hero.component';
+import { AppsComponent } from './components/apps/apps.component';
 import { AboutComponent } from './components/about/about.component';
 import { FeaturesComponent } from './components/features/features.component';
 import { WhyComponent } from './components/why/why.component';
 import { FleetComponent } from './components/fleet/fleet.component';
 import { CtaComponent } from './components/cta/cta.component';
+import { StoryComponent } from './components/story/story.component';
 import { TestimonialsComponent } from './components/testimonials/testimonials.component';
 import { FaqComponent } from './components/faq/faq.component';
 import { BlogComponent } from './components/blog/blog.component';
 import { FooterComponent } from './components/footer/footer.component';
 import { AppLang, LandingLanguageService } from './services/landing-language.service';
 import { LandingSeoService } from './services/landing-seo.service';
+import { LandingSiteContentService } from './services/landing-site-content.service';
 
 @Component({
   selector: 'app-landing',
@@ -20,7 +23,9 @@ import { LandingSeoService } from './services/landing-seo.service';
   imports: [
     NavbarComponent,
     HeroComponent,
+    AppsComponent,
     AboutComponent,
+    StoryComponent,
     FeaturesComponent,
     WhyComponent,
     FleetComponent,
@@ -40,12 +45,15 @@ export class LandingComponent {
   constructor(
     public langService: LandingLanguageService,
     route: ActivatedRoute,
-    seo: LandingSeoService
+    seo: LandingSeoService,
+    siteContent: LandingSiteContentService
   ) {
     // The URL decides the language (/, /de, /ru), so each one is its own indexable page.
     const lang: AppLang = route.snapshot.data['lang'] ?? 'en';
     langService.setLanguage(lang);
     seo.apply(lang);
+    // Store links and the biography come from the admin's Website page (browser only).
+    siteContent.load();
   }
 
   /**

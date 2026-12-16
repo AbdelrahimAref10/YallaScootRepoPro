@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { Subject, debounceTime, filter, takeUntil } from 'rxjs';
 import {
+  AdminAcceptMerchantOrderCommand,
   AdminOrderClient,
   AdminAvailableVehicleItemDto,
   AdminReplacementOrderVehicleCommand,
@@ -174,6 +175,13 @@ export class OrderDetailComponent implements OnInit, OnDestroy {
   activeMerchants: MerchantLookupDto[] = [];
   selectedMerchantIds: number[] = [];
   isLoadingMerchants = false;
+
+  // Confirm for a merchant (the admin answers in the merchant's place)
+  showAcceptForMerchantModal = false;
+  acceptGroup: MerchantGroup | null = null;
+  acceptVehicleIds: number[] = [];
+  /** When this answer completes the merchants' confirmation, also confirm the order (the customer is notified). */
+  acceptAlsoConfirmOrder = true;
 
   // Reassign merchant
   showReassignModal = false;
@@ -416,6 +424,98 @@ export class OrderDetailComponent implements OnInit, OnDestroy {
   onCloseMerchantsModal(): void {
     this.showMerchantsModal = false;
     this.selectedMerchantIds = [];
+  }
+
+  // ── Confirm for merchant ───────────────────────────────────────────
+  /** Vehicles of this merchant still waiting for the merchant's answer. */
+  pendingMerchantVehicles(group: MerchantGroup): OrderVehicleDto[] {
+    return group.vehicles.filter(v => v.merchantResponseStatus === MerchantVehicleResponseStatus.Pending);
+  }
+
+  canAcceptForMerchant(group: MerchantGroup): boolean {
+    if (this.isCancelled || this.order?.orderState !== OrderState.MerchantPending) return false;
+    const invite = this.order?.merchantOrders?.find(m => m.merchantId === group.merchantId);
+    if (!invite || invite.responseStatus === MerchantOrderResponseStatus.Rejected) return false;
+    return this.pendingMerchantVehicles(group).length > 0;
+  }
+
+  onOpenAcceptForMerchant(group: MerchantGroup): void {
+    this.errorMessage = '';
+    this.successMessage = '';
+    this.acceptGroup = group;
+    this.acceptVehicleIds = this.pendingMerchantVehicles(group).map(v => v.vehicleId);
+    this.acceptAlsoConfirmOrder = true;
+    this.showAcceptForMerchantModal = true;
+  }
+
+  toggleAcceptVehicle(vehicleId: number): void {
+    this.acceptVehicleIds = this.acceptVehicleIds.includes(vehicleId)
+      ? this.acceptVehicleIds.filter(id => id !== vehicleId)
+      : [...this.acceptVehicleIds, vehicleId];
+  }
+
+  onCloseAcceptForMerchant(): void {
+    this.showAcceptForMerchantModal = false;
+    this.acceptGroup = null;
+    this.acceptVehicleIds = [];
+  }
+
+  onSubmitAcceptForMerchant(): void {
+    const group = this.acceptGroup;
+    if (!this.order || !group || !this.acceptVehicleIds.length) return;
+
+    this.actionLoading = 'acceptForMerchant';
+    const command = new AdminAcceptMerchantOrderCommand();
+    command.orderId = this.orderId;
+    command.merchantId = group.merchantId;
+    command.confirmedVehicleIds = [...this.acceptVehicleIds];
+    const alsoConfirm = this.acceptAlsoConfirmOrder;
+
+    const fail = (error: any, fallbackKey: string) => {
+      this.showErrorMessage(
+        error?.errorMessage || error?.error?.errorMessage || error?.result?.errorMessage
+        || this.localeService.translate(fallbackKey)
+      );
+      this.actionLoading = '';
+      this.loadOrder();
+    };
+
+    this.orderClient.acceptForMerchant(this.orderId, command).subscribe({
+      next: () => {
+        this.onCloseAcceptForMerchant();
+        if (!alsoConfirm) {
+          this.showSuccessMessage(this.localeService.translate('orders.acceptForMerchantSuccess', { name: group.merchantName }));
+          this.actionLoading = '';
+          this.loadOrder();
+          return;
+        }
+        // Confirm the order only if this answer completed the merchants' confirmation.
+        this.orderClient.getOrderById(this.orderId).subscribe({
+          next: fresh => {
+            if (fresh.orderState !== OrderState.MerchantConfirmed) {
+              this.showSuccessMessage(this.localeService.translate('orders.acceptForMerchantWaiting', { name: group.merchantName }));
+              this.actionLoading = '';
+              this.loadOrder();
+              return;
+            }
+            const confirm = new UpdateOrderStateCommand();
+            confirm.orderId = this.orderId;
+            confirm.newState = OrderState.Confirmed;
+            confirm.vehicleIds = null;
+            this.orderClient.updateOrderState(this.orderId, confirm).subscribe({
+              next: () => {
+                this.showSuccessMessage(this.localeService.translate('orders.acceptForMerchantConfirmed'));
+                this.actionLoading = '';
+                this.loadOrder();
+              },
+              error: error => fail(error, 'orders.confirmFailed')
+            });
+          },
+          error: error => fail(error, 'orders.confirmFailed')
+        });
+      },
+      error: error => fail(error, 'orders.acceptForMerchantFailed')
+    });
   }
 
   // ── Reassign merchant ──────────────────────────────────────────────

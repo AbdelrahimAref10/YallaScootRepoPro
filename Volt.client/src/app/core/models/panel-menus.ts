@@ -26,7 +26,8 @@ export const ADMIN_MENU_ITEMS: DashboardMenuItem[] = [
   { labelKey: 'nav.reports', route: '/main/reports', icon: 'reports', groupKey: 'nav.groupFinance', permission: Permissions.Admin.Reports.View },
   { labelKey: 'nav.systemUsers', route: '/main/users', icon: 'system-users', groupKey: 'nav.groupSystem', permission: Permissions.Admin.SystemUsers.View },
   { labelKey: 'nav.roles', route: '/main/roles', icon: 'roles', groupKey: 'nav.groupSystem', permission: Permissions.Admin.Roles.View },
-  { labelKey: 'nav.support', route: '/main/support', icon: 'support', groupKey: 'nav.groupSystem', permission: Permissions.Admin.Support.View }
+  { labelKey: 'nav.support', route: '/main/support', icon: 'support', groupKey: 'nav.groupSystem', permission: Permissions.Admin.Support.View },
+  { labelKey: 'nav.website', route: '/main/website', icon: 'website', groupKey: 'nav.groupSystem', permission: Permissions.Admin.Support.View }
 ];
 
 export const MERCHANT_MENU_ITEMS: DashboardMenuItem[] = [

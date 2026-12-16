@@ -252,7 +252,9 @@ namespace Application.Features.Order.Command.AdminUpdateOrderCommand
                     "Order updated",
                     $"Order #{order.OrderCode} was updated by admin.",
                     NotificationType.OrderUpdated,
-                    cancellationToken: cancellationToken);
+                    cancellationToken: cancellationToken,
+                    titleAr: "تم تعديل الطلب",
+                    messageAr: $"الأدمن عدّل الطلب #{order.OrderCode}.");
 
                 return Result.Success(new OrderDto
                 {

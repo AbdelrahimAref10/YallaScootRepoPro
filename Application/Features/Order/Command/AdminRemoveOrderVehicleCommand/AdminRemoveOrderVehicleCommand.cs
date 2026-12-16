@@ -149,7 +149,9 @@ namespace Application.Features.Order.Command.AdminRemoveOrderVehicleCommand
                 "Vehicle removed",
                 $"A vehicle was removed from order #{order.OrderCode}.",
                 NotificationType.OrderUpdated,
-                cancellationToken: cancellationToken);
+                cancellationToken: cancellationToken,
+                titleAr: "تم حذف مركبة",
+                messageAr: $"اتشالت مركبة من الطلب #{order.OrderCode}.");
 
             return Result.Success(true);
         }

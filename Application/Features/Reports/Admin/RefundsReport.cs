@@ -20,6 +20,7 @@ namespace Application.Features.Reports.Admin
             if (f.ToExclusive.HasValue) query = query.Where(r => r.CreatedDate < f.ToExclusive.Value);
             if (ReportFilter.Has(f.CityIds)) query = query.Where(r => f.CityIds!.Contains(r.Order.CityId));
             if (ReportFilter.Has(f.CustomerIds)) query = query.Where(r => f.CustomerIds!.Contains(r.CustomerId));
+            if (ReportFilter.Has(f.MerchantIds)) query = query.Where(r => r.Order.OrderVehicles.Any(v => f.MerchantIds!.Contains(v.Vehicle.MerchantId)));
             if (ReportFilter.Has(f.RefundStates)) query = query.Where(r => f.RefundStates!.Contains(r.State));
 
             var rows = await query.OrderByDescending(r => r.CreatedDate)
@@ -29,6 +30,7 @@ namespace Application.Features.Reports.Admin
                     r.CreatedDate,
                     Customer = r.Customer.FullName,
                     r.Customer.MobileNumber,
+                    Merchants = r.Order.OrderVehicles.Select(v => v.Vehicle.Merchant.FullName).Distinct().ToList(),
                     r.OrderTotal,
                     r.CancellationFees,
                     r.RefundableAmount,
@@ -37,7 +39,7 @@ namespace Application.Features.Reports.Admin
                 .ToListAsync(ct);
 
             var b = new ReportBuilder(Key, "PayPal refunds")
-                .Text("orderCode", "Order").DateTime("date", "Date").Text("customer", "Customer").Text("mobile", "Mobile")
+                .Text("orderCode", "Order").DateTime("date", "Date").Text("customer", "Customer").Text("mobile", "Mobile").Text("merchant", "Merchant")
                 .Money("orderTotal", "Order total").Money("cancellationFees", "Cancellation fees").Money("refundable", "Refundable")
                 .Badge("refundState", "Status");
 
@@ -49,6 +51,7 @@ namespace Application.Features.Reports.Admin
                     ["date"] = r.CreatedDate,
                     ["customer"] = r.Customer,
                     ["mobile"] = r.MobileNumber,
+                    ["merchant"] = string.Join(", ", r.Merchants),
                     ["orderTotal"] = r.OrderTotal,
                     ["cancellationFees"] = r.CancellationFees,
                     ["refundable"] = r.RefundableAmount,

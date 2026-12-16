@@ -74,7 +74,9 @@ namespace Application.Features.Order.Command.MarkOrderMoneyRefundedCommand
                     "Refund confirmed",
                     $"PayPal refund was confirmed for order #{order.OrderCode}.",
                     NotificationType.OrderUpdated,
-                    cancellationToken: cancellationToken);
+                    cancellationToken: cancellationToken,
+                    titleAr: "تم تأكيد الاسترداد",
+                    messageAr: $"اتأكد استرداد مبلغ PayPal للطلب #{order.OrderCode}.");
                 return Result.Success(true);
             }
 
@@ -93,7 +95,9 @@ namespace Application.Features.Order.Command.MarkOrderMoneyRefundedCommand
                 "Refund confirmed",
                 $"PayPal refund was confirmed for order #{order.OrderCode}.",
                 NotificationType.OrderUpdated,
-                cancellationToken: cancellationToken);
+                cancellationToken: cancellationToken,
+                titleAr: "تم تأكيد الاسترداد",
+                messageAr: $"اتأكد استرداد مبلغ PayPal للطلب #{order.OrderCode}.");
 
             return Result.Success(true);
         }

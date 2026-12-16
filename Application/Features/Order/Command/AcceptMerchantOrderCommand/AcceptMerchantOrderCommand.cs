@@ -25,7 +25,21 @@ namespace Application.Features.Order.Command.AcceptMerchantOrderCommand
         public List<int>? ConfirmedVehicleIds { get; set; }
     }
 
-    public class AcceptMerchantOrderCommandHandler : IRequestHandler<AcceptMerchantOrderCommand, Result<bool>>
+    /// <summary>
+    /// The admin confirms vehicles for a merchant, as if from the merchant portal (e.g. the merchant answered
+    /// by phone). The vehicles count as confirmed by that merchant; the notification says the admin did it.
+    /// </summary>
+    public record AdminAcceptMerchantOrderCommand : IRequest<Result<bool>>
+    {
+        public int OrderId { get; set; }
+        public int MerchantId { get; set; }
+        /// <inheritdoc cref="AcceptMerchantOrderCommand.ConfirmedVehicleIds"/>
+        public List<int>? ConfirmedVehicleIds { get; set; }
+    }
+
+    public class AcceptMerchantOrderCommandHandler
+        : IRequestHandler<AcceptMerchantOrderCommand, Result<bool>>,
+          IRequestHandler<AdminAcceptMerchantOrderCommand, Result<bool>>
     {
         private readonly DatabaseContext _context;
         private readonly IUserSession _userSession;
@@ -51,21 +65,43 @@ namespace Application.Features.Order.Command.AcceptMerchantOrderCommand
             if (merchant == null)
                 return Result.Failure<bool>("Merchant profile not found for current user");
 
+            return await AcceptAsync(merchant, request.OrderId, request.ConfirmedVehicleIds, byAdmin: false, cancellationToken);
+        }
+
+        public async Task<Result<bool>> Handle(AdminAcceptMerchantOrderCommand request, CancellationToken cancellationToken)
+        {
+            var merchant = await _context.Merchants
+                .AsNoTracking()
+                .FirstOrDefaultAsync(m => m.MerchantId == request.MerchantId && !m.IsDeleted, cancellationToken);
+
+            if (merchant == null)
+                return Result.Failure<bool>($"Merchant with ID {request.MerchantId} not found");
+
+            return await AcceptAsync(merchant, request.OrderId, request.ConfirmedVehicleIds, byAdmin: true, cancellationToken);
+        }
+
+        private async Task<Result<bool>> AcceptAsync(
+            Domain.Models.Merchant merchant,
+            int orderId,
+            List<int>? confirmedVehicleIds,
+            bool byAdmin,
+            CancellationToken cancellationToken)
+        {
             var order = await _context.Orders
                 .AsTracking()
                 .Include(o => o.OrderVehicles)
                     .ThenInclude(ov => ov.Vehicle)
-                .FirstOrDefaultAsync(o => o.OrderId == request.OrderId, cancellationToken);
+                .FirstOrDefaultAsync(o => o.OrderId == orderId, cancellationToken);
 
             if (order == null)
-                return Result.Failure<bool>($"Order with ID {request.OrderId} not found");
+                return Result.Failure<bool>($"Order with ID {orderId} not found");
 
             if (order.OrderState != OrderState.MerchantPending)
                 return Result.Failure<bool>($"Cannot accept merchant invitation in {order.OrderState} state");
 
             var merchantOrders = await _context.MerchantOrders
                 .AsTracking()
-                .Where(mo => mo.OrderId == request.OrderId)
+                .Where(mo => mo.OrderId == orderId)
                 .ToListAsync(cancellationToken);
 
             var invitation = merchantOrders.FirstOrDefault(mo => mo.MerchantId == merchant.MerchantId);
@@ -89,16 +125,18 @@ namespace Application.Features.Order.Command.AcceptMerchantOrderCommand
             if (pendingVehicles.Count == 0)
                 return Result.Failure<bool>("There are no pending vehicles left to confirm");
 
-            if (request.ConfirmedVehicleIds == null || request.ConfirmedVehicleIds.Count == 0)
+            if (confirmedVehicleIds == null || confirmedVehicleIds.Count == 0)
                 return Result.Failure<bool>("Select at least one vehicle to confirm");
 
-            var confirmedIds = request.ConfirmedVehicleIds.Distinct().ToHashSet();
+            var confirmedIds = confirmedVehicleIds.Distinct().ToHashSet();
             var pendingIds = pendingVehicles.Select(v => v.VehicleId).ToHashSet();
 
             if (confirmedIds.Any(id => !pendingIds.Contains(id)))
                 return Result.Failure<bool>("One or more confirmed vehicles are not pending for this merchant");
 
-            var modifiedBy = _userSession.UserName ?? "System";
+            var actor = _userSession.UserName ?? "System";
+            // Kept on the vehicles and the invitation, so the order history shows the admin answered for the merchant.
+            var modifiedBy = byAdmin ? $"{actor} (admin for {merchant.FullName})" : actor;
 
             foreach (var ov in pendingVehicles)
             {
@@ -125,19 +163,36 @@ namespace Application.Features.Order.Command.AcceptMerchantOrderCommand
             await _context.SaveChangesAsync(cancellationToken);
 
             var declinedCount = merchantVehicles.Count(v => v.MerchantResponseStatus == MerchantVehicleResponseStatus.Declined);
+            var allConfirmed = OrderFleetFinancialHelper.CanMarkMerchantConfirmed(order, merchantOrders);
             var title = declinedCount > 0 ? "Merchant declined vehicles" : "Merchant confirmation";
+            var titleAr = declinedCount > 0 ? "التاجر رفض مركبات" : "تأكيد التاجر";
             var message = declinedCount > 0
                 ? $"Merchant {merchant.FullName} confirmed {confirmedIds.Count} vehicle(s) on order #{order.OrderCode} and declined {declinedCount}."
-                : OrderFleetFinancialHelper.CanMarkMerchantConfirmed(order, merchantOrders)
+                : allConfirmed
                     ? $"Merchant {merchant.FullName} accepted order #{order.OrderCode}. All merchants confirmed."
                     : $"Merchant {merchant.FullName} accepted order #{order.OrderCode}. Waiting for other merchants.";
+            var messageAr = declinedCount > 0
+                ? $"التاجر {merchant.FullName} أكد {confirmedIds.Count} مركبة في الطلب #{order.OrderCode} ورفض {declinedCount}."
+                : allConfirmed
+                    ? $"التاجر {merchant.FullName} أكد الطلب #{order.OrderCode}. كل التجار أكدوا."
+                    : $"التاجر {merchant.FullName} أكد الطلب #{order.OrderCode}. مستنيين باقي التجار.";
+
+            if (byAdmin)
+            {
+                title += " (by admin)";
+                titleAr += " (من الأدمن)";
+                message = $"{actor} answered for the merchant. {message}";
+                messageAr = $"{actor} رد بالنيابة عن التاجر. {messageAr}";
+            }
 
             await _realtime.NotifyAsync(
                 order.OrderId,
                 title,
                 message,
                 NotificationType.OrderMerchantPending,
-                cancellationToken: cancellationToken);
+                cancellationToken: cancellationToken,
+                titleAr: titleAr,
+                messageAr: messageAr);
 
             return Result.Success(true);
         }

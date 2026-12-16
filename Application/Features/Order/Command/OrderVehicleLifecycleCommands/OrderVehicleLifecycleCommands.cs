@@ -154,7 +154,9 @@ namespace Application.Features.Order.Command.OrderVehicleLifecycleCommands
                 "Vehicle received from owner",
                 $"Vehicle {request.VehicleId} was received from owner.",
                 NotificationType.OrderUpdated,
-                cancellationToken: cancellationToken);
+                cancellationToken: cancellationToken,
+                titleAr: "استلام المركبة من المالك",
+                messageAr: $"المركبة {request.VehicleId} اتستلمت من المالك.");
 
             return Result.Success(true);
         }
@@ -250,7 +252,9 @@ namespace Application.Features.Order.Command.OrderVehicleLifecycleCommands
                 "Vehicle delivered to customer",
                 $"Vehicle {request.VehicleId} was delivered to the customer.",
                 NotificationType.OrderUpdated,
-                cancellationToken: cancellationToken);
+                cancellationToken: cancellationToken,
+                titleAr: "تسليم المركبة للعميل",
+                messageAr: $"المركبة {request.VehicleId} اتسلّمت للعميل.");
 
             return Result.Success(true);
         }
@@ -316,7 +320,9 @@ namespace Application.Features.Order.Command.OrderVehicleLifecycleCommands
                 "Vehicle received from customer",
                 $"Vehicle {request.VehicleId} was received from the customer.",
                 NotificationType.OrderUpdated,
-                cancellationToken: cancellationToken);
+                cancellationToken: cancellationToken,
+                titleAr: "استلام المركبة من العميل",
+                messageAr: $"المركبة {request.VehicleId} اتستلمت من العميل.");
 
             return Result.Success(true);
         }
@@ -401,7 +407,9 @@ namespace Application.Features.Order.Command.OrderVehicleLifecycleCommands
                 "Vehicle delivered to owner",
                 $"Vehicle {request.VehicleId} was returned to the owner.",
                 NotificationType.OrderUpdated,
-                cancellationToken: cancellationToken);
+                cancellationToken: cancellationToken,
+                titleAr: "رجوع المركبة للمالك",
+                messageAr: $"المركبة {request.VehicleId} رجعت للمالك.");
 
             return Result.Success(true);
         }
@@ -491,7 +499,9 @@ namespace Application.Features.Order.Command.OrderVehicleLifecycleCommands
                 "Vehicle cancelled",
                 $"Vehicle {request.VehicleId} was cancelled on the order.",
                 NotificationType.OrderUpdated,
-                cancellationToken: cancellationToken);
+                cancellationToken: cancellationToken,
+                titleAr: "إلغاء مركبة",
+                messageAr: $"المركبة {request.VehicleId} اتلغت من الطلب.");
 
             return Result.Success(true);
         }

@@ -60,6 +60,8 @@ namespace Application.Features.AdminNotification.Query.GetAdminNotificationsQuer
                         AdminNotificationId = n.AdminNotificationId,
                         Title = n.Title,
                         Message = n.Message,
+                        TitleAr = n.TitleAr,
+                        MessageAr = n.MessageAr,
                         OrderId = n.OrderId,
                         OrderCode = n.Order != null ? n.Order.OrderCode : null,
                         NotificationType = n.NotificationType,

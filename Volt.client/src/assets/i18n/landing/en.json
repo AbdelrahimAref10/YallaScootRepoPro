@@ -24,7 +24,7 @@
     "CTA": "Discover more",
     "FACT_KICKER": "On the street",
     "FACT1": "Egypt, Hurghada",
-    "FACT2": "01113313311",
+    "FACT2": "01146486555",
     "FACT3": "24 hours",
     "ALT": "Riders on Yalla Scoot vehicles in the city"
   },
@@ -44,6 +44,10 @@
     "S4L": "Rider rating",
     "ALT_WIDE": "A row of Yalla Scoot scooters",
     "ALT_RIDER": "Rider with a Yalla Scoot scooter"
+  },
+  "STORY": {
+    "KICKER": "Our story",
+    "PHOTO_ALT": "Yalla Scoot"
   },
   "SERVICES": {
     "KICKER": "Our services",
@@ -86,6 +90,31 @@
     "SUB": "Choose it, pay the day rate, and delivery brings it to you.",
     "BTN": "Contact us",
     "ALT": "Two riders about to start a Yalla Scoot trip"
+  },
+  "APPS": {
+    "CUSTOMER_TITLE": "Yalla Scoot",
+    "CUSTOMER_SUB": "Rent a ride for the day",
+    "RIDER_TITLE": "Yalla Scoot Delivery",
+    "RIDER_SUB": "For our delivery team",
+    "APPLE_LINE1": "Download on the",
+    "APPLE_LINE2": "App Store",
+    "GOOGLE_LINE1": "Get it on",
+    "GOOGLE_LINE2": "Google Play",
+    "SOON": "Coming soon",
+    "KICKER": "Download the app",
+    "TITLE1": "Your ride is",
+    "TITLE2": "one tap away.",
+    "LEAD": "Pick a scooter or e-bike, pay one day rate, and we bring it to your door in Hurghada, day or night.",
+    "PERK1": "Book in a minute",
+    "PERK2": "One clear day rate",
+    "PERK3": "Delivered 24/7",
+    "RIDER_LEAD": "Work with us? Get the app for our delivery team.",
+    "PHONE_TITLE": "Choose your ride",
+    "PHONE_DAY": "Whole day · delivered",
+    "PHONE_CTA": "Book for today",
+    "TOAST_TITLE": "On its way!",
+    "TOAST_SUB": "Your scooter is coming",
+    "CTA_BTN": "Download the app"
   },
   "TESTIMONIALS": {
     "KICKER": "Testimonials",

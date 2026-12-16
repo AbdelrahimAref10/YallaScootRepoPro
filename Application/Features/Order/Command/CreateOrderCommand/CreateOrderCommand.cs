@@ -317,7 +317,9 @@ namespace Application.Features.Order.Command.CreateOrderCommand
                     $"New order #{order.OrderCode} has been created by customer {customer.FullName}",
                     NotificationType.OrderCreated,
                     notifyMerchants: false,
-                    cancellationToken: cancellationToken);
+                    cancellationToken: cancellationToken,
+                    titleAr: "طلب جديد",
+                    messageAr: $"العميل {customer.FullName} عمل طلب جديد #{order.OrderCode}.");
 
                 return Result.Success(new OrderDto
                 {

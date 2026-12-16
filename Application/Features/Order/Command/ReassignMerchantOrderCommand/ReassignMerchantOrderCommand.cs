@@ -115,7 +115,9 @@ namespace Application.Features.Order.Command.ReassignMerchantOrderCommand
                 $"Order #{order.OrderCode} was reassigned to another merchant.",
                 NotificationType.OrderMerchantPending,
                 new[] { request.OldMerchantId, request.NewMerchantId },
-                cancellationToken: cancellationToken);
+                cancellationToken: cancellationToken,
+                titleAr: "تغيير التاجر",
+                messageAr: $"الطلب #{order.OrderCode} اتحوّل لتاجر تاني.");
 
             return Result.Success(true);
         }

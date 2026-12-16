@@ -59,7 +59,9 @@ namespace Application.Features.Order.Command.MarkOrderCancellationFeePaidCommand
                 "Cancellation fee paid",
                 $"Cancellation fee was marked paid for order {request.OrderId}.",
                 NotificationType.OrderUpdated,
-                cancellationToken: cancellationToken);
+                cancellationToken: cancellationToken,
+                titleAr: "تم دفع رسوم الإلغاء",
+                messageAr: $"اتسجّل دفع رسوم الإلغاء للطلب {request.OrderId}.");
 
             return Result.Success<int>(request.OrderId);
         }

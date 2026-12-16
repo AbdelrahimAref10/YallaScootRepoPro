@@ -40,7 +40,7 @@
           </li>
         </ul>
       </div>
-      <a class="lp-btn lp-btn-red ml-1 !px-4 !py-2.5 text-sm" href="#contact">{{ 'NAV.START' | translate }}</a>
+      <a class="lp-btn lp-btn-red ml-1 !px-4 !py-2.5 text-sm" [attr.href]="startStoreUrl ?? '#download'" [attr.target]="startStoreUrl ? '_blank' : null" [attr.rel]="startStoreUrl ? 'noopener' : null">{{ 'NAV.START' | translate }}</a>
     </nav>
 
     <button type="button" class="grid h-11 w-11 place-items-center rounded-xl bg-night text-white lg:hidden" (click)="open = !open" [attr.aria-label]="(open ? 'NAV.CLOSE' : 'NAV.MENU') | translate">
@@ -83,7 +83,7 @@
           </li>
         </ul>
       </div>
-      <a class="lp-btn lp-btn-red mt-2" href="#contact" (click)="closeMenu()">{{ 'NAV.START' | translate }}</a>
+      <a class="lp-btn lp-btn-red mt-2" [attr.href]="startStoreUrl ?? '#download'" [attr.target]="startStoreUrl ? '_blank' : null" [attr.rel]="startStoreUrl ? 'noopener' : null" (click)="closeMenu()">{{ 'NAV.START' | translate }}</a>
     </nav>
   </div>
 </header>

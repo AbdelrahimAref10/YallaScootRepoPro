@@ -1891,6 +1891,36 @@
         }
       }
     },
+    "/api/general/SiteContent": {
+      "get": {
+        "tags": [
+          "General / SiteContent"
+        ],
+        "operationId": "SiteContent_Get",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteContentDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/delivery/DeliveryNotification": {
       "get": {
         "tags": [
@@ -6057,6 +6087,60 @@
         }
       }
     },
+    "/api/admin/AdminOrder/{orderId}/AcceptForMerchant": {
+      "post": {
+        "tags": [
+          "Admin / AdminOrder"
+        ],
+        "operationId": "AdminOrder_AcceptForMerchant",
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 1
+          }
+        ],
+        "requestBody": {
+          "x-name": "command",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminAcceptMerchantOrderCommand"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 2
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/AdminOrder/{orderId}/ReassignMerchant": {
       "post": {
         "tags": [
@@ -7609,6 +7693,76 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SettlementVoucherDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/AdminSiteContent": {
+      "get": {
+        "tags": [
+          "Admin / AdminSiteContent"
+        ],
+        "operationId": "AdminSiteContent_Get",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteContentDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Admin / AdminSiteContent"
+        ],
+        "operationId": "AdminSiteContent_Update",
+        "requestBody": {
+          "x-name": "command",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSiteContentCommand"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteContentDto"
                 }
               }
             }
@@ -10787,6 +10941,14 @@
           "message": {
             "type": "string"
           },
+          "titleAr": {
+            "type": "string",
+            "nullable": true
+          },
+          "messageAr": {
+            "type": "string",
+            "nullable": true
+          },
           "orderId": {
             "type": "integer",
             "format": "int32",
@@ -12492,6 +12654,63 @@
           },
           "cashOnReceive": {
             "type": "boolean"
+          }
+        }
+      },
+      "SiteContentDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "customerAppStoreUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "customerPlayStoreUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "riderAppStoreUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "riderPlayStoreUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "biographyTitleEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "biographyTitleDe": {
+            "type": "string",
+            "nullable": true
+          },
+          "biographyTitleRu": {
+            "type": "string",
+            "nullable": true
+          },
+          "biographyBodyEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "biographyBodyDe": {
+            "type": "string",
+            "nullable": true
+          },
+          "biographyBodyRu": {
+            "type": "string",
+            "nullable": true
+          },
+          "biographyImageUrls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lastModifiedDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           }
         }
       },
@@ -15358,6 +15577,14 @@
           "message": {
             "type": "string"
           },
+          "titleAr": {
+            "type": "string",
+            "nullable": true
+          },
+          "messageAr": {
+            "type": "string",
+            "nullable": true
+          },
           "orderId": {
             "type": "integer",
             "format": "int32",
@@ -16498,6 +16725,28 @@
           }
         }
       },
+      "AdminAcceptMerchantOrderCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "orderId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "merchantId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "confirmedVehicleIds": {
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        }
+      },
       "ReassignMerchantOrderCommand": {
         "type": "object",
         "additionalProperties": false,
@@ -16922,6 +17171,58 @@
           },
           "hasNextPage": {
             "type": "boolean"
+          }
+        }
+      },
+      "UpdateSiteContentCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "customerAppStoreUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "customerPlayStoreUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "riderAppStoreUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "riderPlayStoreUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "biographyTitleEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "biographyTitleDe": {
+            "type": "string",
+            "nullable": true
+          },
+          "biographyTitleRu": {
+            "type": "string",
+            "nullable": true
+          },
+          "biographyBodyEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "biographyBodyDe": {
+            "type": "string",
+            "nullable": true
+          },
+          "biographyBodyRu": {
+            "type": "string",
+            "nullable": true
+          },
+          "biographyImages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },

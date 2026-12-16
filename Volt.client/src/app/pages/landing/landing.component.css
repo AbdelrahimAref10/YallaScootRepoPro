@@ -71,6 +71,8 @@
 .yl-landing app-why,
 .yl-landing app-fleet,
 .yl-landing app-cta,
+.yl-landing app-story,
+.yl-landing app-apps,
 .yl-landing app-testimonials,
 .yl-landing app-faq,
 .yl-landing app-blog,
@@ -157,4 +159,12 @@
 @media (prefers-reduced-motion: reduce) {
   .yl-landing .reveal { opacity: 1; transform: none; transition: none; }
   .yl-landing .hero-zoom { animation: none; }
+}
+
+/* "Our story": the first paragraph reads as the lead. */
+.yl-landing .story-lead {
+  color: #1b1f24;
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.6;
 }

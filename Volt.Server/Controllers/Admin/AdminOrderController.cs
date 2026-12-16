@@ -1,4 +1,5 @@
 using Application.Common;
+using Application.Features.Order.Command.AcceptMerchantOrderCommand;
 using Application.Features.Order.Command.AdminCreateOrderCommand;
 using Application.Features.Order.Command.AdminUpdateOrderCommand;
 using Application.Features.Order.Command.AssignDeliveryToOrderCommand;
@@ -159,6 +160,20 @@ namespace Volt.Server.Controllers.Admin
         [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetail), StatusCodes.Status400BadRequest)]
         public async Task<IActionResult> SendToMerchants(int orderId, [FromBody] SendOrderToMerchantsCommand command)
+        {
+            command.OrderId = orderId;
+            var result = await _mediator.Send(command);
+            if (result.IsFailure)
+                return BadRequest(ProblemDetail.CreateProblemDetail(result.Error));
+            return Ok(result.Value);
+        }
+
+        /// <summary>Confirms vehicles for a merchant, in the merchant's place (as from the merchant portal).</summary>
+        [HasPermission(Permissions.Admin.Orders.Edit)]
+        [HttpPost("{orderId}/AcceptForMerchant")]
+        [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ProblemDetail), StatusCodes.Status400BadRequest)]
+        public async Task<IActionResult> AcceptForMerchant(int orderId, [FromBody] AdminAcceptMerchantOrderCommand command)
         {
             command.OrderId = orderId;
             var result = await _mediator.Send(command);

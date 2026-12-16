@@ -15,6 +15,16 @@ namespace Infrastructure.MappingConfiguration
             builder.Property(n => n.MerchantNotificationId).ValueGeneratedOnAdd();
             builder.Property(n => n.Title).HasMaxLength(500).IsRequired();
             builder.Property(n => n.Message).HasMaxLength(2000).IsRequired();
+
+            builder.Property(n => n.TitleAr)
+                .HasColumnName("TitleAr")
+                .HasMaxLength(500)
+                .IsRequired(false);
+
+            builder.Property(n => n.MessageAr)
+                .HasColumnName("MessageAr")
+                .HasMaxLength(2000)
+                .IsRequired(false);
             builder.Property(n => n.NotificationType).IsRequired();
             builder.Property(n => n.IsRead).IsRequired().HasDefaultValue(false);
             builder.Property(n => n.CreatedBy).HasMaxLength(256);

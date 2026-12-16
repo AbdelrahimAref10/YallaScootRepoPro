@@ -304,6 +304,11 @@
                 @if (merchantInviteRejected(group.merchantId) && order.orderState === OrderState.MerchantPending) {
                   <button type="button" class="oz-btn oz-btn--sm" (click)="onOpenReassign(group.merchantId)">{{ 'orders.reassignMerchant' | t }}</button>
                 }
+                @if (canAcceptForMerchant(group)) {
+                  <button type="button" class="oz-btn oz-btn--sm oz-btn--primary" (click)="onOpenAcceptForMerchant(group)" [disabled]="isActionLoading('acceptForMerchant')">
+                    {{ 'orders.acceptForMerchant' | t }}
+                  </button>
+                }
               </ng-container>
             </footer>
           </section>
@@ -644,6 +649,57 @@
             [disabled]="isLoadingMerchants || !selectedMerchantIds.length || isActionLoading('sendMerchants')"
             >
             {{ isActionLoading('sendMerchants') ? ('orders.processing' | t) : ('orders.sendToMerchants' | t) }}
+          </button>
+        </footer>
+      </div>
+    </div>
+  }
+
+  <!-- Confirm for merchant modal -->
+  @if (showAcceptForMerchantModal && acceptGroup) {
+    <div class="od-modal" appPortal (click)="onCloseAcceptForMerchant()">
+      <div class="od-modal__dialog" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="afm-title">
+        <header class="od-modal__header">
+          <div>
+            <h2 id="afm-title" class="od-modal__title">{{ 'orders.acceptForMerchantTitle' | t: { name: acceptGroup.merchantName } }}</h2>
+            <p class="od-modal__subtitle">{{ 'orders.acceptForMerchantSubtitle' | t }}</p>
+          </div>
+          <button type="button" class="od-modal__close" (click)="onCloseAcceptForMerchant()" [attr.aria-label]="'common.close' | t">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </header>
+        <div class="od-modal__body">
+          <div class="od__list">
+            @for (v of pendingMerchantVehicles(acceptGroup); track v.vehicleId) {
+              <label class="od__check-row" (click)="toggleAcceptVehicle(v.vehicleId); $event.preventDefault()">
+                <input type="checkbox" [checked]="acceptVehicleIds.includes(v.vehicleId)" readonly />
+                <span>
+                  <strong>{{ v.vehicleName }}</strong>
+                  <small>#{{ v.vehicleCode }}</small>
+                </span>
+              </label>
+            }
+          </div>
+          <p class="od__empty-actions">{{ 'orders.acceptForMerchantUnchecked' | t }}</p>
+          <label class="od__check-row" (click)="acceptAlsoConfirmOrder = !acceptAlsoConfirmOrder; $event.preventDefault()">
+            <input type="checkbox" [checked]="acceptAlsoConfirmOrder" readonly />
+            <span>
+              <strong>{{ 'orders.acceptForMerchantAlsoConfirm' | t }}</strong>
+              <small>{{ 'orders.acceptForMerchantAlsoConfirmHint' | t }}</small>
+            </span>
+          </label>
+        </div>
+        <footer class="od-modal__footer">
+          <button type="button" class="od__btn od__btn--ghost" (click)="onCloseAcceptForMerchant()">{{ 'common.cancel' | t }}</button>
+          <button
+            type="button"
+            class="od__btn od__btn--primary"
+            (click)="onSubmitAcceptForMerchant()"
+            [disabled]="!acceptVehicleIds.length || isActionLoading('acceptForMerchant')"
+            >
+            {{ isActionLoading('acceptForMerchant') ? ('orders.processing' | t) : ('orders.acceptForMerchantSubmit' | t: { n: acceptVehicleIds.length }) }}
           </button>
         </footer>
       </div>

@@ -99,7 +99,9 @@ namespace Application.Features.Order.Command.MarkCustomerRejectedReceiptCommand
                 "Customer rejected receipt",
                 $"Customer rejected receipt on order {request.OrderId}.",
                 NotificationType.OrderUpdated,
-                cancellationToken: cancellationToken);
+                cancellationToken: cancellationToken,
+                titleAr: "العميل رفض الاستلام",
+                messageAr: $"العميل رفض استلام الطلب {request.OrderId}.");
 
             return Result.Success(true);
         }

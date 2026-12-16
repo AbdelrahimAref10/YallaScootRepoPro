@@ -13,6 +13,8 @@ namespace Application.Features.AdminNotification.Command.CreateAdminNotification
     {
         public string Title { get; set; } = string.Empty;
         public string Message { get; set; } = string.Empty;
+        public string? TitleAr { get; set; }
+        public string? MessageAr { get; set; }
         public NotificationType NotificationType { get; set; }
         public int? OrderId { get; set; }
     }
@@ -42,7 +44,9 @@ namespace Application.Features.AdminNotification.Command.CreateAdminNotification
                     request.Message,
                     request.NotificationType,
                     request.OrderId,
-                    _userSession.UserName ?? "System"
+                    _userSession.UserName ?? "System",
+                    request.TitleAr,
+                    request.MessageAr
                 );
 
                 // Set audit fields

@@ -35,6 +35,7 @@ const SECTION_LABELS: Record<string, string> = {
   users: 'nav.systemUsers',
   roles: 'nav.roles',
   support: 'nav.support',
+  website: 'nav.website',
   profile: 'nav.profile',
   payments: 'merchant.nav.payments',
   staff: 'merchant.nav.staff',
@@ -187,6 +188,8 @@ export class DashboardHeaderComponent implements OnInit, OnDestroy {
       type: this.getNotificationType(adminNotification.notificationType),
       title: adminNotification.title,
       message: adminNotification.message,
+      titleAr: adminNotification.titleAr,
+      messageAr: adminNotification.messageAr,
       timestamp: adminNotification.createdDate,
       isRead: adminNotification.isRead,
       actionUrl: adminNotification.orderId ? `${this.ordersBaseRoute}/${adminNotification.orderId}` : undefined
@@ -199,6 +202,8 @@ export class DashboardHeaderComponent implements OnInit, OnDestroy {
       type: this.getNotificationType(notification.notificationType),
       title: notification.title,
       message: notification.message,
+      titleAr: notification.titleAr,
+      messageAr: notification.messageAr,
       timestamp: notification.createdDate,
       isRead: notification.isRead,
       actionUrl: notification.orderId ? `${this.ordersBaseRoute}/${notification.orderId}` : undefined

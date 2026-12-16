@@ -9,6 +9,9 @@ export interface Notification {
   type: 'system' | 'user' | 'order' | 'warning' | 'info';
   title: string;
   message: string;
+  /** Arabic copy, shown when the dashboard is in Arabic. */
+  titleAr?: string | null;
+  messageAr?: string | null;
   timestamp: Date;
   isRead: boolean;
   actionUrl?: string;
@@ -59,6 +62,15 @@ export class NotificationDropdownComponent implements OnInit, OnChanges {
     }
     this.notificationClick.emit(notification);
     // Navigation will be handled by parent component if actionUrl is provided
+  }
+
+  /** The notification in the dashboard language; older notifications only have English. */
+  titleOf(notification: Notification): string {
+    return this.localeService.locale() === 'ar' && notification.titleAr ? notification.titleAr : notification.title;
+  }
+
+  messageOf(notification: Notification): string {
+    return this.localeService.locale() === 'ar' && notification.messageAr ? notification.messageAr : notification.message;
   }
 
   getTimeAgo(timestamp: Date): string {

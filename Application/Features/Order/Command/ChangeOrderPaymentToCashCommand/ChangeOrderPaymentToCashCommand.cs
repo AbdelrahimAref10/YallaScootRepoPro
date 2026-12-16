@@ -63,7 +63,9 @@ namespace Application.Features.Order.Command.ChangeOrderPaymentToCashCommand
                 "Payment changed to cash",
                 $"Order #{order.OrderCode} will be paid in cash on delivery.",
                 NotificationType.OrderUpdated,
-                cancellationToken: cancellationToken);
+                cancellationToken: cancellationToken,
+                titleAr: "الدفع اتغيّر لكاش",
+                messageAr: $"الطلب #{order.OrderCode} هيتدفع كاش عند الاستلام.");
 
             return Result.Success(true);
         }

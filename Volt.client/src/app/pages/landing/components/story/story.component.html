@@ -1,0 +1,62 @@
+@if (story(); as s) {
+  <section id="story" class="relative overflow-hidden bg-mist py-20 lg:py-28">
+    <span
+      class="pointer-events-none absolute -right-6 -top-10 select-none font-landing-display text-[220px] font-extrabold leading-none text-yalla-red/[0.06] sm:text-[320px]"
+      aria-hidden="true"
+    >“</span>
+
+    <div class="container-fluid relative">
+      <div [class]="s.cover ? 'grid items-start gap-12 lg:grid-cols-[1.05fr_0.95fr]' : 'grid items-start gap-12'" appReveal>
+        <div [class.mx-auto]="!s.cover" [class.max-w-3xl]="!s.cover">
+          <p class="eyebrow">{{ 'STORY.KICKER' | translate }}</p>
+          @if (s.title) {
+            <h2 class="mt-3 font-landing-display text-4xl font-extrabold leading-tight tracking-tight text-ink sm:text-5xl">
+              {{ s.title }}
+            </h2>
+          }
+          <div class="mt-6 space-y-4 text-[1.05rem] leading-relaxed text-inksoft">
+            @for (p of s.paragraphs; track $index; let first = $first) {
+              <p class="whitespace-pre-line" [class.story-lead]="first">{{ p }}</p>
+            }
+          </div>
+          <div class="mt-8 flex items-center gap-3">
+            <span class="h-[3px] w-12 rounded-full bg-yalla-red" aria-hidden="true"></span>
+            <span class="font-landing-display text-sm font-extrabold uppercase tracking-[0.18em] text-ink">YALLA SCOOT</span>
+          </div>
+        </div>
+
+        @if (s.cover) {
+          <div class="relative pb-10 sm:pb-14">
+            <div class="relative aspect-[4/5] overflow-hidden rounded-[1.75rem] bg-white shadow-card sm:ml-10">
+              <img class="absolute inset-0 h-full w-full object-cover" [src]="s.cover" [alt]="'STORY.PHOTO_ALT' | translate" loading="lazy" decoding="async" />
+            </div>
+            @if (s.side[0]) {
+              <div class="absolute -bottom-2 left-0 w-[46%] overflow-hidden rounded-2xl border-[6px] border-mist bg-white shadow-card">
+                <div class="relative aspect-square">
+                  <img class="absolute inset-0 h-full w-full object-cover" [src]="s.side[0]" [alt]="'STORY.PHOTO_ALT' | translate" loading="lazy" decoding="async" />
+                </div>
+              </div>
+            }
+            @if (s.side[1]) {
+              <div class="absolute -right-2 top-8 hidden w-[34%] overflow-hidden rounded-2xl border-[6px] border-mist bg-white shadow-card sm:block">
+                <div class="relative aspect-[3/4]">
+                  <img class="absolute inset-0 h-full w-full object-cover" [src]="s.side[1]" [alt]="'STORY.PHOTO_ALT' | translate" loading="lazy" decoding="async" />
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      @if (s.strip.length) {
+        <div class="mt-14 grid grid-cols-2 gap-4 sm:grid-cols-3" appReveal>
+          @for (src of s.strip; track src) {
+            <div class="relative aspect-[4/3] overflow-hidden rounded-2xl bg-white shadow-card">
+              <img class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 hover:scale-105" [src]="src" [alt]="'STORY.PHOTO_ALT' | translate" loading="lazy" decoding="async" />
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </section>
+}

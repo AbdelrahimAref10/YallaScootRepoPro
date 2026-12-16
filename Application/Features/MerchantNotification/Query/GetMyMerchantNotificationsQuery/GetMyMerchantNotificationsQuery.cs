@@ -66,6 +66,8 @@ namespace Application.Features.MerchantNotification.Query.GetMyMerchantNotificat
                 MerchantId = n.MerchantId,
                 Title = n.Title,
                 Message = n.Message,
+                TitleAr = n.TitleAr,
+                MessageAr = n.MessageAr,
                 OrderId = n.OrderId,
                 OrderCode = n.Order != null ? n.Order.OrderCode : null,
                 NotificationType = n.NotificationType,

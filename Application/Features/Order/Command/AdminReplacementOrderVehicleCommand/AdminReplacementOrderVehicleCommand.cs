@@ -242,7 +242,9 @@ namespace Application.Features.Order.Command.AdminReplacementOrderVehicleCommand
                 "Vehicle replacement",
                 $"A vehicle on order #{order.OrderCode} was replaced.",
                 NotificationType.OrderUpdated,
-                cancellationToken: cancellationToken);
+                cancellationToken: cancellationToken,
+                titleAr: "تم استبدال مركبة",
+                messageAr: $"اتغيّرت مركبة في الطلب #{order.OrderCode}.");
 
             return Result.Success(true);
         }

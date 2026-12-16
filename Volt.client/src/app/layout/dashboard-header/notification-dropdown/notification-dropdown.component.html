@@ -42,7 +42,7 @@
             </div>
             <div class="notification-dropdown__item-content">
               <div class="notification-dropdown__item-header">
-                <h4 class="notification-dropdown__item-title">{{ notification.title }}</h4>
+                <h4 class="notification-dropdown__item-title">{{ titleOf(notification) }}</h4>
                 @if (!notification.isRead) {
                   <button
                     type="button"
@@ -56,7 +56,7 @@
                   </button>
                 }
               </div>
-              <p class="notification-dropdown__item-message">{{ notification.message }}</p>
+              <p class="notification-dropdown__item-message">{{ messageOf(notification) }}</p>
               <div class="notification-dropdown__item-footer">
                 <span class="notification-dropdown__item-time">{{ getTimeAgo(notification.timestamp) }}</span>
                 <span class="notification-dropdown__item-type">{{ notification.type }}</span>

@@ -62,10 +62,12 @@ namespace Application.Features.Customer.Common
                 if (target == null)
                     return;
 
-                // Customers who have not reported a language yet get Arabic.
-                var english = target.PreferredLanguage == "en";
-                var title = (english ? text.TitleEn : text.TitleAr).Replace("{code}", target.OrderCode);
-                var body = (english ? text.BodyEn : text.BodyAr).Replace("{code}", target.OrderCode);
+                // Only customers whose app (or phone) is in Arabic get Arabic. Everyone else, including
+                // customers who never reported a language and tourists whose phone is in German or Russian,
+                // gets English.
+                var arabic = target.PreferredLanguage == "ar";
+                var title = (arabic ? text.TitleAr : text.TitleEn).Replace("{code}", target.OrderCode);
+                var body = (arabic ? text.BodyAr : text.BodyEn).Replace("{code}", target.OrderCode);
 
                 // Kept for the in-app list (with read state) even when the customer has no device token.
                 _context.CustomerNotifications.Add(

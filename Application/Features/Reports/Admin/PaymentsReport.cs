@@ -20,6 +20,7 @@ namespace Application.Features.Reports.Admin
             if (f.ToExclusive.HasValue) query = query.Where(p => p.CreatedDate < f.ToExclusive.Value);
             if (ReportFilter.Has(f.CityIds)) query = query.Where(p => f.CityIds!.Contains(p.Order.CityId));
             if (ReportFilter.Has(f.CustomerIds)) query = query.Where(p => f.CustomerIds!.Contains(p.Order.CustomerId));
+            if (ReportFilter.Has(f.MerchantIds)) query = query.Where(p => p.Order.OrderVehicles.Any(v => f.MerchantIds!.Contains(v.Vehicle.MerchantId)));
             if (ReportFilter.Has(f.PaymentStates)) query = query.Where(p => f.PaymentStates!.Contains(p.State));
             if (ReportFilter.Has(f.PaymentMethods))
             {
@@ -35,6 +36,7 @@ namespace Application.Features.Reports.Admin
                     p.CreatedDate,
                     Customer = p.Order.Customer.FullName,
                     City = p.Order.City.Name,
+                    Merchants = p.Order.OrderVehicles.Select(v => v.Vehicle.Merchant.FullName).Distinct().ToList(),
                     p.PaymentMethodId,
                     p.State,
                     p.Total
@@ -42,7 +44,7 @@ namespace Application.Features.Reports.Admin
                 .ToListAsync(ct);
 
             var b = new ReportBuilder(Key, "Customer payments")
-                .Text("orderCode", "Order").DateTime("date", "Date").Text("customer", "Customer").Text("city", "City")
+                .Text("orderCode", "Order").DateTime("date", "Date").Text("customer", "Customer").Text("merchant", "Merchant").Text("city", "City")
                 .Badge("paymentMethod", "Method").Badge("paymentState", "Status").Money("amount", "Amount");
 
             foreach (var p in rows)
@@ -52,6 +54,7 @@ namespace Application.Features.Reports.Admin
                     ["orderCode"] = p.OrderCode,
                     ["date"] = p.CreatedDate,
                     ["customer"] = p.Customer,
+                    ["merchant"] = string.Join(", ", p.Merchants),
                     ["city"] = p.City,
                     ["paymentMethod"] = ((PaymentMethod)p.PaymentMethodId).ToString(),
                     ["paymentState"] = p.State.ToString(),

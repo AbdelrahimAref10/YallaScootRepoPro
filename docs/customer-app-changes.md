@@ -21,7 +21,7 @@ which already returns vehicles sorted by the distance from that zone.
 
 ## Customer push notifications
 
-Sent to the customer's saved devices (`AndriodDevice` / `IosDevice`) in the customer's app language. The app reports it in `POST /api/customer/Customer/AddDevices` as `language` ("ar" / "en"), falling back to the Accept-Language header; customers who never reported one get Arabic. The app re-sends it when the user switches language.
+Sent to the customer's saved devices (`AndriodDevice` / `IosDevice`) in the customer's app language. The app reports it in `POST /api/customer/Customer/AddDevices` as `language` ("ar" / "en"), falling back to the Accept-Language header; only customers whose language is Arabic get Arabic; everyone else (no language reported, or a phone in German, Russian, etc.) gets English. The app re-sends it when the user switches language.
 
 | When | `type` |
 |---|---|
@@ -124,3 +124,15 @@ On logout the app should forget its token:
 - Cancelling a PayPal order that was never paid (capture not completed) has no cancellation fee and no
   refund; it is simply cancelled. A cancelled order can no longer be paid
   (`CompletePayPalPayment` → "Order is cancelled and can no longer be paid").
+
+## Booking in a later year (needs an app change)
+
+Customers cannot pick a date in the next year (e.g. January 2027) in the app. The backend has no such
+limit: `GET /api/customer/CustomerOrder/AvailableVehicles` and order creation accept any date from today
+on, in any year, and the admin dashboard's order form can already book next year. The limit is in the
+app's date picker (typically Flutter's `showDateRangePicker` / `showDatePicker` with
+`lastDate: DateTime(DateTime.now().year, 12, 31)`).
+
+Change the picker to allow at least a year ahead, for example
+`lastDate: DateTime.now().add(const Duration(days: 365 * 2))`, and check any month/year list the
+booking screen builds itself.

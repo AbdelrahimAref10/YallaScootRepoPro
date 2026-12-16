@@ -1,9 +1,10 @@
-import { Component, HostListener } from '@angular/core';
+import { Component, HostListener, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AppLang, LandingLanguageService } from '../../services/landing-language.service';
 import { LandingTranslatePipe } from '../../pipes/landing-translate.pipe';
 import { LANDING_PATHS } from '../../services/landing-seo.service';
+import { LandingSiteContentService } from '../../services/landing-site-content.service';
 
 @Component({
   selector: 'app-navbar',
@@ -22,7 +23,14 @@ export class NavbarComponent {
     { id: 'de', code: 'DE', label: 'Deutsch', flag: 'flag-de.png', path: LANDING_PATHS.de }
   ];
 
+  private readonly site = inject(LandingSiteContentService);
+
   constructor(public langService: LandingLanguageService) {}
+
+  /** "Get started": on a phone, straight to the customer app in that phone's store; elsewhere the download section. */
+  get startStoreUrl(): string | null {
+    return this.site.directUrl('customer');
+  }
 
   get currentLang() {
     return this.langs.find((lang) => lang.id === this.langService.currentLang) ?? this.langs[0];

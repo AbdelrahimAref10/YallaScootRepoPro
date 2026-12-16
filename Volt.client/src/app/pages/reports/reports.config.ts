@@ -27,11 +27,11 @@ export const ADMIN_REPORTS: ReportDefinition[] = [
   { key: 'delivery-balances', titleKey: 'reports.def.deliveryBalances', descriptionKey: 'reports.def.deliveryBalancesDesc', groupKey: 'reports.group.balances', filters: ['deliveries', 'cities'] },
   { key: 'customer-balances', titleKey: 'reports.def.customerBalances', descriptionKey: 'reports.def.customerBalancesDesc', groupKey: 'reports.group.balances', filters: ['customers', 'cities'] },
   { key: 'statement', titleKey: 'reports.def.statement', descriptionKey: 'reports.def.statementDesc', groupKey: 'reports.group.balances', filters: ['partyTypes', 'merchants', 'deliveries', 'cities'] },
-  { key: 'orders', titleKey: 'reports.def.orders', descriptionKey: 'reports.def.ordersDesc', groupKey: 'reports.group.operations', filters: ['cities', 'customers', 'merchants', 'deliveries', 'orderStates', 'paymentMethods'] },
-  { key: 'payments', titleKey: 'reports.def.payments', descriptionKey: 'reports.def.paymentsDesc', groupKey: 'reports.group.cash', filters: ['cities', 'customers', 'paymentMethods', 'paymentStates'] },
+  { key: 'orders', titleKey: 'reports.def.orders', descriptionKey: 'reports.def.ordersDesc', groupKey: 'reports.group.operations', filters: ['merchants', 'cities', 'customers', 'deliveries', 'orderStates', 'paymentMethods'] },
+  { key: 'payments', titleKey: 'reports.def.payments', descriptionKey: 'reports.def.paymentsDesc', groupKey: 'reports.group.cash', filters: ['merchants', 'cities', 'customers', 'paymentMethods', 'paymentStates'] },
   { key: 'vouchers', titleKey: 'reports.def.vouchers', descriptionKey: 'reports.def.vouchersDesc', groupKey: 'reports.group.cash', filters: ['directions', 'partyTypes', 'merchants', 'deliveries'] },
   { key: 'treasury', titleKey: 'reports.def.treasury', descriptionKey: 'reports.def.treasuryDesc', groupKey: 'reports.group.cash', filters: [] },
-  { key: 'refunds', titleKey: 'reports.def.refunds', descriptionKey: 'reports.def.refundsDesc', groupKey: 'reports.group.cash', filters: ['cities', 'customers', 'refundStates'] }
+  { key: 'refunds', titleKey: 'reports.def.refunds', descriptionKey: 'reports.def.refundsDesc', groupKey: 'reports.group.cash', filters: ['merchants', 'cities', 'customers', 'refundStates'] }
 ];
 
 export const MERCHANT_REPORTS: ReportDefinition[] = [

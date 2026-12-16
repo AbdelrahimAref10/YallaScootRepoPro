@@ -191,27 +191,37 @@ namespace Application.Features.Order.Command.UpdateOrderStateCommand
                 string title;
                 string message;
                 NotificationType notificationType;
+                string titleAr;
+                string messageAr;
 
                 switch (newState)
                 {
                     case OrderState.Confirmed:
                         title = "Order Confirmed";
                         message = $"Order #{order.OrderCode} has been confirmed";
+                        titleAr = "تم تأكيد الطلب";
+                        messageAr = $"الطلب #{order.OrderCode} اتأكد.";
                         notificationType = NotificationType.OrderConfirmed;
                         break;
                     case OrderState.OnWay:
                         title = "Order On The Way";
                         message = $"Order #{order.OrderCode} is now on the way to customer";
+                        titleAr = "الطلب في الطريق";
+                        messageAr = $"الطلب #{order.OrderCode} في الطريق للعميل.";
                         notificationType = NotificationType.OrderOnWay;
                         break;
                     case OrderState.CustomerReceived:
                         title = "Order Received by Customer";
                         message = $"Order #{order.OrderCode} has been received by customer";
+                        titleAr = "العميل استلم الطلب";
+                        messageAr = $"العميل استلم الطلب #{order.OrderCode}.";
                         notificationType = NotificationType.OrderCustomerReceived;
                         break;
                     case OrderState.Completed:
                         title = "Order Completed";
                         message = $"Order #{order.OrderCode} has been completed successfully";
+                        titleAr = "تم إنهاء الطلب";
+                        messageAr = $"الطلب #{order.OrderCode} خلص بنجاح.";
                         notificationType = NotificationType.OrderCompleted;
                         break;
                     default:
@@ -223,7 +233,9 @@ namespace Application.Features.Order.Command.UpdateOrderStateCommand
                     title,
                     message,
                     notificationType,
-                    cancellationToken: default);
+                    cancellationToken: default,
+                    titleAr: titleAr,
+                    messageAr: messageAr);
             }
             catch
             {

@@ -1,0 +1,101 @@
+<section id="download" class="apps relative overflow-hidden bg-night py-20 text-white lg:py-28">
+  <!-- Background: red glow, grid lines and a giant outlined word -->
+  <div class="apps__glow apps__glow--a" aria-hidden="true"></div>
+  <div class="apps__glow apps__glow--b" aria-hidden="true"></div>
+  <div class="apps__grid" aria-hidden="true"></div>
+  <span class="apps__word" aria-hidden="true">YALLA</span>
+
+  <div class="container-fluid relative grid items-center gap-14 lg:grid-cols-[1.1fr_0.9fr]">
+    <!-- Customer app -->
+    <div appReveal>
+      <p class="inline-flex items-center gap-2 rounded-full border border-yalla-yellow/40 bg-yalla-yellow/10 px-3 py-1 text-xs font-extrabold uppercase tracking-[0.18em] text-yalla-yellow">
+        <span class="apps__pulse" aria-hidden="true"></span>
+        {{ 'APPS.KICKER' | translate }}
+      </p>
+      <h2 class="mt-5 max-w-2xl font-landing-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
+        {{ 'APPS.TITLE1' | translate }}<br />
+        <span class="apps__accent">{{ 'APPS.TITLE2' | translate }}</span>
+      </h2>
+      <p class="mt-5 max-w-lg text-lg leading-relaxed text-white/70">{{ 'APPS.LEAD' | translate }}</p>
+
+      <ul class="mt-7 flex flex-wrap gap-3">
+        @for (perk of perks; track perk.key) {
+          <li class="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-3.5 py-2 text-sm font-semibold text-white/90">
+            <svg class="h-4 w-4 text-yalla-red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="perk.icon" /></svg>
+            {{ perk.key | translate }}
+          </li>
+        }
+      </ul>
+
+      <div class="mt-9 flex items-center gap-4">
+        <span class="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-yalla-red text-white shadow-lg shadow-yalla-red/30" aria-hidden="true">
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 20a2.5 2.5 0 100-5 2.5 2.5 0 000 5zm13 0a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM8 17.5h6l2.5-6H19M14 6h2.5l2 5.5M8 17.5L11 11h3.5"/></svg>
+        </span>
+        <div>
+          <p class="font-landing-display text-lg font-extrabold leading-tight">{{ 'APPS.CUSTOMER_TITLE' | translate }}</p>
+          <p class="text-sm text-white/65">{{ 'APPS.CUSTOMER_SUB' | translate }}</p>
+        </div>
+      </div>
+      <div class="mt-4 flex flex-wrap items-center gap-3">
+        <app-store-badge store="google" size="lg" [url]="site.storeUrl('customer', 'google')" [label]="'APPS.CUSTOMER_TITLE' | translate" />
+        <app-store-badge store="apple" size="lg" [url]="site.storeUrl('customer', 'apple')" [label]="'APPS.CUSTOMER_TITLE' | translate" />
+      </div>
+
+      <!-- Delivery team app -->
+      <div class="apps__team mt-12 flex flex-col gap-4 rounded-2xl p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex items-center gap-4">
+          <span class="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-yalla-yellow text-ink" aria-hidden="true">
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 20a2.5 2.5 0 100-5 2.5 2.5 0 000 5zm13 0a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM8 17.5h6l2.5-6H19M14 6h2.5l2 5.5M8 17.5L11 11h3.5"/></svg>
+          </span>
+          <div>
+            <p class="font-landing-display text-lg font-extrabold leading-tight">{{ 'APPS.RIDER_TITLE' | translate }}</p>
+            <p class="text-sm text-white/65">{{ 'APPS.RIDER_LEAD' | translate }}</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <app-store-badge store="google" [url]="site.storeUrl('rider', 'google')" [label]="'APPS.RIDER_TITLE' | translate" />
+          <app-store-badge store="apple" [url]="site.storeUrl('rider', 'apple')" [label]="'APPS.RIDER_TITLE' | translate" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Phone preview -->
+    <div class="relative mx-auto w-full max-w-[340px]" appReveal aria-hidden="true">
+      <div class="apps__ring"></div>
+      <div class="apps__phone">
+        <div class="apps__notch"></div>
+        <div class="apps__screen">
+          <div class="flex items-center justify-between px-4 pt-7">
+            <img src="assets/images/logo1.png" alt="" class="h-6 w-auto" />
+            <span class="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold">24/7</span>
+          </div>
+          <p class="mt-4 px-4 font-landing-display text-xl font-extrabold leading-tight">{{ 'APPS.PHONE_TITLE' | translate }}</p>
+          <div class="mt-3 space-y-2.5 px-3">
+            @for (ride of previewRides; track ride.file; let first = $first) {
+              <div class="apps__ride" [class.apps__ride--on]="first">
+                <img [src]="'assets/images/' + ride.file" alt="" loading="lazy" />
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-[13px] font-bold">{{ ride.key | translate }}</p>
+                  <p class="text-[11px] opacity-70">{{ 'APPS.PHONE_DAY' | translate }}</p>
+                </div>
+                <span class="apps__radio"></span>
+              </div>
+            }
+          </div>
+          <div class="absolute inset-x-3 bottom-4 rounded-xl bg-yalla-red py-3 text-center text-sm font-extrabold shadow-lg shadow-black/30">
+            {{ 'APPS.PHONE_CTA' | translate }}
+          </div>
+        </div>
+      </div>
+      <div class="apps__toast">
+        <span class="grid h-8 w-8 place-items-center rounded-full bg-emerald-500 text-white">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+        </span>
+        <div>
+          <p class="text-[13px] font-extrabold text-ink">{{ 'APPS.TOAST_TITLE' | translate }}</p>
+          <p class="text-[11px] text-inksoft">{{ 'APPS.TOAST_SUB' | translate }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -252,7 +252,9 @@ namespace Application.Features.Order.Command.AdminCreateOrderCommand
                     $"New order #{order.OrderCode} has been created by admin for customer {customer.FullName}",
                     NotificationType.OrderCreated,
                     notifyMerchants: false,
-                    cancellationToken: cancellationToken);
+                    cancellationToken: cancellationToken,
+                    titleAr: "طلب جديد",
+                    messageAr: $"الأدمن عمل طلب جديد #{order.OrderCode} للعميل {customer.FullName}.");
 
                 return Result.Success(new OrderDto
                 {

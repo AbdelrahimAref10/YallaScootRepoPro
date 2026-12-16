@@ -87,7 +87,9 @@ namespace Application.Features.Order.Command.SendOrderToMerchantsCommand
                 $"Order #{order.OrderCode} is waiting for merchant confirmation.",
                 NotificationType.OrderMerchantPending,
                 notifyIds,
-                cancellationToken: cancellationToken);
+                cancellationToken: cancellationToken,
+                titleAr: "طلب جديد مستني تأكيدك",
+                messageAr: $"الطلب #{order.OrderCode} مستني تأكيد التاجر.");
 
             return Result.Success(true);
         }

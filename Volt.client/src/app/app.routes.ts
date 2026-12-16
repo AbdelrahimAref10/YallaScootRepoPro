@@ -212,6 +212,11 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/support/support.component').then(m => m.SupportComponent)
       },
       {
+        path: 'website',
+        data: { permission: Permissions.Admin.Support.View },
+        loadComponent: () => import('./pages/website/website.component').then(m => m.WebsiteComponent)
+      },
+      {
         path: 'profile',
         loadComponent: () => import('./pages/profile/profile.component').then(m => m.ProfileComponent)
       },
