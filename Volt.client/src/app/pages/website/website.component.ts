@@ -30,7 +30,7 @@ const STORE_URL = /^https?:\/\/\S+$/i;
   standalone: true,
   imports: [ReactiveFormsModule, TranslatePipe, HasPermissionDirective],
   templateUrl: './website.component.html',
-  styleUrls: ['./website.component.css', '../../shared/styles/entity-form.css']
+  styleUrls: ['./website.component.css']
 })
 export class WebsiteComponent implements OnInit {
   private readonly localeService = inject(LocaleService);
@@ -44,11 +44,23 @@ export class WebsiteComponent implements OnInit {
     { code: 'Ru', labelKey: 'website.langRu' }
   ];
 
-  readonly storeLinks = [
-    { control: 'customerPlayStoreUrl', labelKey: 'website.customerPlay', placeholder: 'https://play.google.com/store/apps/details?id=…' },
-    { control: 'customerAppStoreUrl', labelKey: 'website.customerApple', placeholder: 'https://apps.apple.com/app/…' },
-    { control: 'riderPlayStoreUrl', labelKey: 'website.riderPlay', placeholder: 'https://play.google.com/store/apps/details?id=…' },
-    { control: 'riderAppStoreUrl', labelKey: 'website.riderApple', placeholder: 'https://apps.apple.com/app/…' }
+  readonly apps = [
+    {
+      key: 'customer',
+      nameKey: 'website.customerApp',
+      links: [
+        { control: 'customerPlayStoreUrl', store: 'google', placeholder: 'https://play.google.com/store/apps/details?id=…' },
+        { control: 'customerAppStoreUrl', store: 'apple', placeholder: 'https://apps.apple.com/app/…' }
+      ]
+    },
+    {
+      key: 'rider',
+      nameKey: 'website.riderApp',
+      links: [
+        { control: 'riderPlayStoreUrl', store: 'google', placeholder: 'https://play.google.com/store/apps/details?id=…' },
+        { control: 'riderAppStoreUrl', store: 'apple', placeholder: 'https://apps.apple.com/app/…' }
+      ]
+    }
   ] as const;
 
   form = this.fb.group({
@@ -95,6 +107,37 @@ export class WebsiteComponent implements OnInit {
 
   bodyControl(lang: BioLang): string {
     return `biographyBody${lang}`;
+  }
+
+  /** A link counts as set when it is a valid store address. */
+  isLinked(name: string): boolean {
+    const c = this.form.get(name);
+    return !!c?.value?.trim() && c.valid;
+  }
+
+  wordCount(lang: BioLang): number {
+    const body = (this.form.get(this.bodyControl(lang))?.value ?? '').trim();
+    return body ? body.split(/\s+/).length : 0;
+  }
+
+  /**
+   * The "Our story" section as the landing page will draw it in the selected language:
+   * an empty language falls back to English, as on the site. Null while the section is hidden.
+   */
+  get preview(): { title: string; paragraphs: string[]; cover?: string; side?: string; strip: string[] } | null {
+    const v = this.form.getRawValue() as Record<string, string | null>;
+    const pick = (field: 'Title' | 'Body') =>
+      (v[`biography${field}${this.activeLang}`] ?? '').trim() || (v[`biography${field}En`] ?? '').trim();
+    const english = (v['biographyBodyEn'] ?? '').trim();
+    if (!english) return null;
+    const srcs = this.images.map(i => i.src);
+    return {
+      title: pick('Title'),
+      paragraphs: pick('Body').split(/\n\s*\n/).map(p => p.trim()).filter(Boolean),
+      cover: srcs[0],
+      side: srcs[1],
+      strip: srcs.slice(2)
+    };
   }
 
   /** Languages that have text, so the tabs can show which ones are filled in. */
