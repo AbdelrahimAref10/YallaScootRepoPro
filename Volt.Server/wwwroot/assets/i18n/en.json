@@ -1840,7 +1840,6 @@
   },
   "website": {
     "title": "Website",
-    "subtitle": "The parts of the landing page you control. Edit them in place, then publish.",
     "openLanding": "Open the landing page",
     "appsTitle": "App store links",
     "linkInvalid": "Paste the full link, starting with https://",
@@ -1893,7 +1892,15 @@
     "slotMain": "Main photo",
     "slotCorner": "Corner photo",
     "slotStrip": "Photo row",
-    "leaveConfirm": "You have unsaved changes on the Website page. Leave and lose them?"
+    "leaveConfirm": "You have unsaved changes on the Website page. Leave and lose them?",
+    "heroKicker": "Admin · Website",
+    "heroTitle": "Your landing page",
+    "heroText": "Edit the story, photos and app links visitors see on yallascoot.com.",
+    "status": "Status",
+    "statLanguages": "Languages",
+    "statLinks": "Store links",
+    "statWords": "Words",
+    "downloadKicker": "Download section"
   },
   "paymentMethods": {
     "title": "Payment methods",

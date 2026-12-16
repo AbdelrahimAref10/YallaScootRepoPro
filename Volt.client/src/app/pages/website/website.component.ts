@@ -172,6 +172,11 @@ export class WebsiteComponent implements OnInit {
     return this.activeLang === 'En' ? '' : this.value(`biography${field}En`);
   }
 
+  /** How many of the three story languages have text. */
+  get langsWritten(): number {
+    return this.bioLangs.filter(l => this.hasText(l.code)).length;
+  }
+
   wordCount(lang: BioLang): number {
     const body = this.value(this.bodyControl(lang));
     return body ? body.split(/\s+/).length : 0;

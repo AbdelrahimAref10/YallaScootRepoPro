@@ -1,97 +1,103 @@
 <div class="ws">
-  <!-- Save bar: stays on screen, says whether the site is up to date -->
-  <div class="ws-bar">
-    <div class="ws-bar__name">
-      <h1 class="ws-bar__title">{{ 'website.title' | t }}</h1>
-      <p class="ws-bar__sub">{{ 'website.subtitle' | t }}</p>
-    </div>
+  <div class="ws-sheet">
+    <!-- Hero, built like the landing page hero -->
+    <header class="ws-hero">
+      <div class="ws-hero__text">
+        <p class="ws-eyebrow ws-eyebrow--light">{{ 'website.heroKicker' | t }}</p>
+        <h1 class="ws-hero__title">{{ 'website.heroTitle' | t }}</h1>
+        <p class="ws-hero__sub">{{ 'website.heroText' | t }}</p>
 
-    @if (!isLoading && !(errorMessage && !lastSavedLoaded)) {
-      <p class="ws-bar__state" [class.is-dirty]="hasUnsavedChanges()" aria-live="polite">
-        <span class="ws-bar__dot" aria-hidden="true"></span>
-        @if (isSaving) {
-          {{ 'website.stateSaving' | t }}
-        } @else if (hasUnsavedChanges()) {
-          {{ 'website.stateUnsaved' | t }}
-        } @else {
-          {{ 'website.statePublished' | t }}
-        }
-      </p>
-      @if (canEdit) {
-        <div class="ws-bar__actions">
-          @if (hasUnsavedChanges() && !isSaving) {
-            <button type="button" class="ws-btn ws-btn--quiet" (click)="discard()">{{ 'website.discard' | t }}</button>
-          }
-          <button type="button" class="ws-btn ws-btn--primary" (click)="onSubmit()" [disabled]="isSaving || isReadingImages">
-            @if (isSaving) {
-              <span class="ws-spin" aria-hidden="true"></span>
-              {{ 'common.saving' | t }}
-            } @else {
-              {{ 'website.publish' | t }}
+        @if (!isLoading && lastSavedLoaded) {
+          <div class="ws-hero__actions">
+            @if (canEdit) {
+              <button type="button" class="ws-btn ws-btn--red" (click)="onSubmit()" [disabled]="isSaving || isReadingImages">
+                @if (isSaving) {
+                  <span class="ws-spin" aria-hidden="true"></span>
+                  {{ 'common.saving' | t }}
+                } @else {
+                  {{ 'website.publish' | t }}
+                }
+              </button>
             }
-          </button>
-        </div>
-      }
-    }
-  </div>
-
-  @if (invalidLinks.length) {
-    <div class="ws-note ws-note--error" role="alert" tabindex="-1" #summary>
-      <strong>{{ 'website.summaryTitle' | t: { n: invalidLinks.length } }}</strong>
-      <ul>
-        @for (item of invalidLinks; track item.control) {
-          <li><a [href]="'#ws-' + item.control" (click)="focusField(item.control, $event)">{{ item.labelKey | t }}</a></li>
+            <p class="ws-state" [class.is-dirty]="hasUnsavedChanges()" aria-live="polite">
+              <span class="ws-state__dot" aria-hidden="true"></span>
+              @if (isSaving) {
+                {{ 'website.stateSaving' | t }}
+              } @else if (hasUnsavedChanges()) {
+                {{ 'website.stateUnsaved' | t }}
+              } @else {
+                {{ 'website.statePublished' | t }}
+              }
+            </p>
+          </div>
         }
-      </ul>
-    </div>
-  }
-  @if (errorMessage) {
-    <div class="ws-note ws-note--error" role="alert">
-      <span>{{ errorMessage }}</span>
-      @if (!lastSavedLoaded) {
-        <button type="button" class="ws-btn ws-btn--quiet" (click)="load()">{{ 'website.tryAgain' | t }}</button>
+      </div>
+
+      @if (lastSavedLoaded) {
+        <nav class="ws-status" [attr.aria-label]="'website.sections' | t">
+          <p class="ws-eyebrow">{{ 'website.status' | t }}</p>
+          <a class="ws-status__row" href="#ws-story">
+            <span class="ws-status__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>
+            </span>
+            <span class="ws-status__name">{{ 'website.bioTitle' | t }}</span>
+            <span class="ws-status__val" [class.is-live]="storyLive">{{ (storyLive ? 'website.live' : 'website.hidden') | t }}</span>
+          </a>
+          <a class="ws-status__row" href="#ws-photos">
+            <span class="ws-status__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>
+            </span>
+            <span class="ws-status__name">{{ 'website.photos' | t }}</span>
+            <span class="ws-status__val">{{ images.length }} / {{ maxImages }}</span>
+          </a>
+          <a class="ws-status__row" href="#ws-links">
+            <span class="ws-status__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
+            </span>
+            <span class="ws-status__name">{{ 'website.appsTitle' | t }}</span>
+            <span class="ws-status__val">{{ linkedCount }} / 4</span>
+          </a>
+          <a class="ws-status__site" href="/" target="_blank" rel="noopener">
+            {{ 'website.openLanding' | t }}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+          </a>
+        </nav>
       }
-    </div>
-  }
-  @if (successMessage && !hasUnsavedChanges()) {
-    <div class="ws-note ws-note--ok" role="status">{{ successMessage }}</div>
-  }
+    </header>
 
-  @if (isLoading) {
-    <div class="ws-loading" aria-live="polite">
-      <span class="ws-spin ws-spin--dark" aria-hidden="true"></span>
-      {{ 'common.loading' | t }}
-    </div>
-  } @else if (lastSavedLoaded) {
-    <div class="ws-layout">
-      <!-- Section rail with the real state of each part -->
-      <nav class="ws-rail" [attr.aria-label]="'website.sections' | t">
-        <a class="ws-rail__item" href="#ws-story">
-          <span>{{ 'website.bioTitle' | t }}</span>
-          <span class="ws-pill" [class.is-on]="storyLive">{{ (storyLive ? 'website.live' : 'website.hidden') | t }}</span>
-        </a>
-        <a class="ws-rail__item" href="#ws-photos">
-          <span>{{ 'website.photos' | t }}</span>
-          <span class="ws-rail__count">{{ images.length }}/{{ maxImages }}</span>
-        </a>
-        <a class="ws-rail__item" href="#ws-links">
-          <span>{{ 'website.appsTitle' | t }}</span>
-          <span class="ws-rail__count">{{ linkedCount }}/4</span>
-        </a>
-        <a class="ws-rail__site" href="/" target="_blank" rel="noopener">
-          {{ 'website.openLanding' | t }}
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
-        </a>
-      </nav>
+    @if (invalidLinks.length) {
+      <div class="ws-note ws-note--error" role="alert" tabindex="-1" #summary>
+        <strong>{{ 'website.summaryTitle' | t: { n: invalidLinks.length } }}</strong>
+        <ul>
+          @for (item of invalidLinks; track item.control) {
+            <li><a [href]="'#ws-' + item.control" (click)="focusField(item.control, $event)">{{ item.labelKey | t }}</a></li>
+          }
+        </ul>
+      </div>
+    }
+    @if (errorMessage) {
+      <div class="ws-note ws-note--error" role="alert">
+        <span>{{ errorMessage }}</span>
+        @if (!lastSavedLoaded) {
+          <button type="button" class="ws-btn ws-btn--line" (click)="load()">{{ 'website.tryAgain' | t }}</button>
+        }
+      </div>
+    }
+    @if (successMessage && !hasUnsavedChanges()) {
+      <div class="ws-note ws-note--ok" role="status">{{ successMessage }}</div>
+    }
 
-      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="ws-main" novalidate>
-        <!-- ================= Our story ================= -->
-        <section id="ws-story" class="ws-sec" aria-labelledby="ws-story-h">
-          <header class="ws-sec__head">
-            <div>
-              <h2 id="ws-story-h" class="ws-sec__title">{{ 'website.bioTitle' | t }}</h2>
-              <p class="ws-sec__state">{{ (storyLive ? 'website.storyShown' : 'website.storyHidden') | t }}</p>
-            </div>
+    @if (isLoading) {
+      <div class="ws-loading" aria-live="polite">
+        <span class="ws-spin ws-spin--dark" aria-hidden="true"></span>
+        {{ 'common.loading' | t }}
+      </div>
+    } @else if (lastSavedLoaded) {
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+        <!-- ================= Our story, built like the About section ================= -->
+        <section id="ws-story" class="ws-story" aria-labelledby="ws-story-h">
+          <div class="ws-story__head">
+            <h2 id="ws-story-h" class="ws-eyebrow">{{ 'website.bioTitle' | t }}</h2>
             <div class="ws-langs" role="tablist" [attr.aria-label]="'website.bioLanguage' | t">
               @for (lang of bioLangs; track lang.code) {
                 <button
@@ -111,17 +117,16 @@
                 </button>
               }
             </div>
-          </header>
+          </div>
 
-          <!-- A copy of the landing section, edited in place -->
-          <div class="ws-canvas" [class.has-photo]="images.length > 0">
-            <div class="ws-canvas__text">
+          <div class="ws-story__grid">
+            <div class="ws-story__text">
               @for (lang of bioLangs; track lang.code) {
                 @if (activeLang === lang.code) {
-                  <label class="ws-canvas__label" [for]="'ws-title-' + lang.code">{{ 'website.bioHeading' | t }}</label>
+                  <label class="sr-only" [for]="'ws-title-' + lang.code">{{ 'website.bioHeading' | t }}</label>
                   <textarea
                     [id]="'ws-title-' + lang.code"
-                    class="ws-canvas__title"
+                    class="ws-story__title"
                     rows="2"
                     dir="ltr"
                     maxlength="200"
@@ -130,26 +135,26 @@
                     (keydown.enter)="$event.preventDefault()"
                   ></textarea>
 
-                  <label class="ws-canvas__label" [for]="'ws-body-' + lang.code">{{ 'website.bioBody' | t }}</label>
+                  <label class="sr-only" [for]="'ws-body-' + lang.code">{{ 'website.bioBody' | t }}</label>
                   <textarea
                     [id]="'ws-body-' + lang.code"
-                    class="ws-canvas__body"
-                    rows="8"
+                    class="ws-story__body"
+                    rows="7"
                     dir="ltr"
                     maxlength="8000"
                     [formControlName]="bodyControl(lang.code)"
                     [placeholder]="fallbackOf('Body') || ('website.bioBodyPlaceholder' | t)"
                   ></textarea>
 
-                  <div class="ws-canvas__foot">
-                    <span class="ws-canvas__sign" aria-hidden="true"><i></i>YALLA SCOOT</span>
-                    <span class="ws-canvas__words">{{ 'website.words' | t: { n: wordCount(lang.code) } }}</span>
-                  </div>
+                  <p class="ws-story__meta">
+                    {{ 'website.words' | t: { n: wordCount(lang.code) } }} ·
+                    {{ (storyLive ? 'website.storyShown' : 'website.storyHidden') | t }}
+                  </p>
                 }
               }
             </div>
 
-            <div id="ws-photos" class="ws-canvas__photos">
+            <div id="ws-photos" class="ws-photos">
               <div class="ws-frame ws-frame--main">
                 <ng-container [ngTemplateOutlet]="slot" [ngTemplateOutletContext]="{ $implicit: 0 }" />
               </div>
@@ -159,33 +164,32 @@
             </div>
           </div>
 
-          <div class="ws-strip">
-            <div class="ws-strip__head">
-              <h3 class="ws-strip__title">{{ 'website.slotStrip' | t }}</h3>
-              <span class="ws-rail__count">{{ images.length }}/{{ maxImages }}</span>
-            </div>
-            <div class="ws-strip__row">
-              @for (i of slots.slice(2); track i) {
-                <div class="ws-frame ws-frame--strip">
-                  <ng-container [ngTemplateOutlet]="slot" [ngTemplateOutletContext]="{ $implicit: i }" />
-                </div>
-              }
-            </div>
+          <div class="ws-strip" [attr.aria-label]="'website.slotStrip' | t" role="group">
+            @for (i of slots.slice(2); track i) {
+              <div class="ws-frame ws-frame--strip">
+                <ng-container [ngTemplateOutlet]="slot" [ngTemplateOutletContext]="{ $implicit: i }" />
+              </div>
+            }
           </div>
 
           <input #photoInput class="sr-only" type="file" accept="image/*" multiple tabindex="-1" (change)="onImagesSelected($event)" />
         </section>
 
-        <!-- ================= Store links ================= -->
-        <section id="ws-links" class="ws-sec" aria-labelledby="ws-links-h">
-          <header class="ws-sec__head">
-            <div>
-              <h2 id="ws-links-h" class="ws-sec__title">{{ 'website.appsTitle' | t }}</h2>
-              <p class="ws-sec__state">{{ 'website.linksState' | t: { n: linkedCount } }}</p>
-            </div>
-          </header>
+        <!-- ================= Numbers row, like the About stats ================= -->
+        <dl class="ws-stats">
+          <div><dt>{{ langsWritten }}/3</dt><dd>{{ 'website.statLanguages' | t }}</dd></div>
+          <div><dt>{{ images.length }}/{{ maxImages }}</dt><dd>{{ 'website.photos' | t }}</dd></div>
+          <div><dt>{{ linkedCount }}/4</dt><dd>{{ 'website.statLinks' | t }}</dd></div>
+          <div><dt>{{ wordCount('En') }}</dt><dd>{{ 'website.statWords' | t }}</dd></div>
+        </dl>
 
-          <div class="ws-apps">
+        <!-- ================= Store links, like the download section ================= -->
+        <section id="ws-links" class="ws-apps" aria-labelledby="ws-links-h">
+          <p class="ws-eyebrow">{{ 'website.downloadKicker' | t }}</p>
+          <h2 id="ws-links-h" class="ws-apps__title">{{ 'website.appsTitle' | t }}</h2>
+          <p class="ws-apps__sub">{{ 'website.linksState' | t: { n: linkedCount } }}</p>
+
+          <div class="ws-apps__grid">
             @for (app of apps; track app.key) {
               <div class="ws-app">
                 <div class="ws-app__id">
@@ -222,7 +226,10 @@
                       [attr.aria-invalid]="isBad(link.control)"
                       [attr.aria-describedby]="isBad(link.control) ? 'ws-err-' + link.control : 'ws-st-' + link.control"
                     />
-                    <span class="ws-pill" [class.is-on]="isLinked(link.control)" [id]="'ws-st-' + link.control">
+                    <span class="ws-link__state" [class.is-on]="isLinked(link.control)" [id]="'ws-st-' + link.control">
+                      @if (isLinked(link.control)) {
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>
+                      }
                       {{ (isLinked(link.control) ? 'website.linked' : 'website.notSet') | t }}
                     </span>
                   </div>
@@ -235,6 +242,24 @@
           </div>
         </section>
       </form>
+    }
+  </div>
+
+  <!-- Follows you down the page while there is something to publish -->
+  @if (canEdit && hasUnsavedChanges()) {
+    <div class="ws-dock" role="region" [attr.aria-label]="'website.stateUnsaved' | t">
+      <span class="ws-dock__text"><span class="ws-state__dot" aria-hidden="true"></span>{{ 'website.stateUnsaved' | t }}</span>
+      @if (!isSaving) {
+        <button type="button" class="ws-btn ws-btn--ghost" (click)="discard()">{{ 'website.discard' | t }}</button>
+      }
+      <button type="button" class="ws-btn ws-btn--red" (click)="onSubmit()" [disabled]="isSaving || isReadingImages">
+        @if (isSaving) {
+          <span class="ws-spin" aria-hidden="true"></span>
+          {{ 'common.saving' | t }}
+        } @else {
+          {{ 'website.publish' | t }}
+        }
+      </button>
     </div>
   }
 </div>
@@ -261,7 +286,7 @@
     </figure>
   } @else {
     <button type="button" class="ws-empty" [class.is-next]="i === images.length" (click)="pickPhotos()" [disabled]="!canEdit || isReadingImages">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
       <span>{{ (isReadingImages && i === images.length ? 'common.loading' : 'website.addPhoto') | t }}</span>
       <small>{{ slotRole(i) | t }}</small>
     </button>
