@@ -1,4 +1,6 @@
+import { inject } from '@angular/core';
 import { Routes, provideRouter, withPreloading } from '@angular/router';
+import { LocaleService } from './core/services/locale.service';
 import { PermissionPreloadingStrategy } from './core/routing/permission-preloading.strategy';
 import { DashboardLayoutComponent } from './layout/dashboard-layout/dashboard-layout.component';
 import { MerchantLayoutComponent } from './layout/merchant-layout/merchant-layout.component';
@@ -214,6 +216,11 @@ export const routes: Routes = [
       {
         path: 'website',
         data: { permission: Permissions.Admin.Support.View },
+        // Ask before leaving with unsaved edits.
+        canDeactivate: [
+          (page: { hasUnsavedChanges?: () => boolean }) =>
+            !page?.hasUnsavedChanges?.() || window.confirm(inject(LocaleService).translate('website.leaveConfirm'))
+        ],
         loadComponent: () => import('./pages/website/website.component').then(m => m.WebsiteComponent)
       },
       {

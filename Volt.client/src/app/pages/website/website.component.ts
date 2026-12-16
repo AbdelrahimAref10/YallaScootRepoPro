@@ -1,4 +1,5 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, ViewChild, inject } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   AdminSiteContentClient,
@@ -6,12 +7,13 @@ import {
   UpdateSiteContentCommand
 } from '../../core/services/clientAPI';
 import { LocaleService } from '../../core/services/locale.service';
+import { AuthService } from '../../core/services/auth.service';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
-import { HasPermissionDirective } from '../../shared/directives/has-permission.directive';
 
 type BioLang = 'En' | 'De' | 'Ru';
+type StoreLinkControl = 'customerPlayStoreUrl' | 'customerAppStoreUrl' | 'riderPlayStoreUrl' | 'riderAppStoreUrl';
 
-/** A biography image: a saved path, or a new upload as a data URL (sent as base64). */
+/** A biography photo: a saved path, or a new upload as a data URL (sent as base64). */
 interface BioImage {
   src: string;
 }
@@ -22,46 +24,58 @@ const MAX_IMAGE_SIDE = 1800;
 const STORE_URL = /^https?:\/\/\S+$/i;
 
 /**
- * Landing page content the admin edits: the app download links and the "Our story"
- * (biography) section with its photos.
+ * Landing page content the admin edits: the "Our story" section, edited in place on a copy of the
+ * landing section, and the app store links behind the download buttons.
  */
 @Component({
   selector: 'app-website',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, HasPermissionDirective],
+  imports: [ReactiveFormsModule, NgTemplateOutlet, TranslatePipe],
   templateUrl: './website.component.html',
   styleUrls: ['./website.component.css']
 })
 export class WebsiteComponent implements OnInit {
   private readonly localeService = inject(LocaleService);
+  private readonly auth = inject(AuthService);
   private readonly client = inject(AdminSiteContentClient);
   private readonly fb = inject(FormBuilder);
 
+  @ViewChild('photoInput') private photoInput?: ElementRef<HTMLInputElement>;
+  @ViewChild('summary') private summary?: ElementRef<HTMLElement>;
+
   readonly maxImages = MAX_IMAGES;
+  readonly slots = Array.from({ length: MAX_IMAGES }, (_, i) => i);
   readonly bioLangs: { code: BioLang; labelKey: string }[] = [
     { code: 'En', labelKey: 'website.langEn' },
     { code: 'De', labelKey: 'website.langDe' },
     { code: 'Ru', labelKey: 'website.langRu' }
   ];
 
-  readonly apps = [
+  readonly apps: {
+    key: 'customer' | 'rider';
+    nameKey: string;
+    roleKey: string;
+    links: { control: StoreLinkControl; store: 'google' | 'apple'; labelKey: string; placeholder: string }[];
+  }[] = [
     {
       key: 'customer',
       nameKey: 'website.customerApp',
+      roleKey: 'website.customerRole',
       links: [
-        { control: 'customerPlayStoreUrl', store: 'google', placeholder: 'https://play.google.com/store/apps/details?id=…' },
-        { control: 'customerAppStoreUrl', store: 'apple', placeholder: 'https://apps.apple.com/app/…' }
+        { control: 'customerPlayStoreUrl', store: 'google', labelKey: 'website.customerPlay', placeholder: 'https://play.google.com/store/apps/details?id=…' },
+        { control: 'customerAppStoreUrl', store: 'apple', labelKey: 'website.customerApple', placeholder: 'https://apps.apple.com/app/…' }
       ]
     },
     {
       key: 'rider',
       nameKey: 'website.riderApp',
+      roleKey: 'website.riderRole',
       links: [
-        { control: 'riderPlayStoreUrl', store: 'google', placeholder: 'https://play.google.com/store/apps/details?id=…' },
-        { control: 'riderAppStoreUrl', store: 'apple', placeholder: 'https://apps.apple.com/app/…' }
+        { control: 'riderPlayStoreUrl', store: 'google', labelKey: 'website.riderPlay', placeholder: 'https://play.google.com/store/apps/details?id=…' },
+        { control: 'riderAppStoreUrl', store: 'apple', labelKey: 'website.riderApple', placeholder: 'https://apps.apple.com/app/…' }
       ]
     }
-  ] as const;
+  ];
 
   form = this.fb.group({
     customerAppStoreUrl: ['', Validators.pattern(STORE_URL)],
@@ -81,10 +95,30 @@ export class WebsiteComponent implements OnInit {
   isLoading = true;
   isSaving = false;
   isReadingImages = false;
+  imagesChanged = false;
+  /** Invalid links found on the last save, listed at the top with links to the fields. */
+  invalidLinks: { control: StoreLinkControl; labelKey: string }[] = [];
   errorMessage = '';
   successMessage = '';
+  private lastSaved: SiteContentDto | null = null;
+
+  /** True once the saved content has loaded, so the editor never shows empty fields by mistake. */
+  get lastSavedLoaded(): boolean {
+    return this.lastSaved !== null;
+  }
+
+  get canEdit(): boolean {
+    return this.auth.hasPermission('Admin.Support.Edit');
+  }
 
   ngOnInit(): void {
+    if (!this.canEdit) this.form.disable();
+    this.load();
+  }
+
+  load(): void {
+    this.isLoading = true;
+    this.errorMessage = '';
     this.client.get().subscribe({
       next: content => {
         this.patch(content);
@@ -95,6 +129,17 @@ export class WebsiteComponent implements OnInit {
         this.isLoading = false;
       }
     });
+  }
+
+  // ---------- state for the template ----------
+
+  hasUnsavedChanges(): boolean {
+    return !this.isLoading && (this.form.dirty || this.imagesChanged);
+  }
+
+  @HostListener('window:beforeunload', ['$event'])
+  onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.hasUnsavedChanges()) event.preventDefault();
   }
 
   control(name: string) {
@@ -109,41 +154,52 @@ export class WebsiteComponent implements OnInit {
     return `biographyBody${lang}`;
   }
 
-  /** A link counts as set when it is a valid store address. */
-  isLinked(name: string): boolean {
-    const c = this.form.get(name);
-    return !!c?.value?.trim() && c.valid;
+  private value(name: string): string {
+    return ((this.form.get(name)?.value as string | null) ?? '').trim();
+  }
+
+  hasText(lang: BioLang): boolean {
+    return !!(this.value(this.titleControl(lang)) || this.value(this.bodyControl(lang)));
+  }
+
+  /** The landing page shows the story only when the English text is filled in. */
+  get storyLive(): boolean {
+    return !!this.value('biographyBodyEn');
+  }
+
+  /** Text the selected language falls back to on the site when it is left empty. */
+  fallbackOf(field: 'Title' | 'Body'): string {
+    return this.activeLang === 'En' ? '' : this.value(`biography${field}En`);
   }
 
   wordCount(lang: BioLang): number {
-    const body = (this.form.get(this.bodyControl(lang))?.value ?? '').trim();
+    const body = this.value(this.bodyControl(lang));
     return body ? body.split(/\s+/).length : 0;
   }
 
-  /**
-   * The "Our story" section as the landing page will draw it in the selected language:
-   * an empty language falls back to English, as on the site. Null while the section is hidden.
-   */
-  get preview(): { title: string; paragraphs: string[]; cover?: string; side?: string; strip: string[] } | null {
-    const v = this.form.getRawValue() as Record<string, string | null>;
-    const pick = (field: 'Title' | 'Body') =>
-      (v[`biography${field}${this.activeLang}`] ?? '').trim() || (v[`biography${field}En`] ?? '').trim();
-    const english = (v['biographyBodyEn'] ?? '').trim();
-    if (!english) return null;
-    const srcs = this.images.map(i => i.src);
-    return {
-      title: pick('Title'),
-      paragraphs: pick('Body').split(/\n\s*\n/).map(p => p.trim()).filter(Boolean),
-      cover: srcs[0],
-      side: srcs[1],
-      strip: srcs.slice(2)
-    };
+  isLinked(name: StoreLinkControl): boolean {
+    const c = this.form.get(name);
+    return !!this.value(name) && !!c?.valid;
   }
 
-  /** Languages that have text, so the tabs can show which ones are filled in. */
-  hasText(lang: BioLang): boolean {
-    const v = this.form.getRawValue() as Record<string, string | null>;
-    return !!(v[this.titleControl(lang)]?.trim() || v[this.bodyControl(lang)]?.trim());
+  isBad(name: StoreLinkControl): boolean {
+    const c = this.form.get(name);
+    return !!c?.invalid && !!c?.touched;
+  }
+
+  get linkedCount(): number {
+    return this.apps.reduce((n, app) => n + app.links.filter(l => this.isLinked(l.control)).length, 0);
+  }
+
+  slotRole(index: number): string {
+    return index === 0 ? 'website.slotMain' : index === 1 ? 'website.slotCorner' : 'website.slotStrip';
+  }
+
+  // ---------- photos ----------
+
+  pickPhotos(): void {
+    if (!this.canEdit || this.isReadingImages) return;
+    this.photoInput?.nativeElement.click();
   }
 
   async onImagesSelected(event: Event): Promise<void> {
@@ -164,6 +220,7 @@ export class WebsiteComponent implements OnInit {
       for (const file of files.slice(0, room)) {
         if (!file.type.startsWith('image/')) continue;
         this.images = [...this.images, { src: await this.shrink(file) }];
+        this.imagesChanged = true;
       }
       if (files.length > room) {
         this.errorMessage = this.localeService.translate('website.tooManyImages', { max: MAX_IMAGES });
@@ -177,6 +234,7 @@ export class WebsiteComponent implements OnInit {
 
   removeImage(index: number): void {
     this.images = this.images.filter((_, i) => i !== index);
+    this.imagesChanged = true;
   }
 
   moveImage(index: number, delta: number): void {
@@ -185,13 +243,37 @@ export class WebsiteComponent implements OnInit {
     const next = [...this.images];
     [next[index], next[target]] = [next[target], next[index]];
     this.images = next;
+    this.imagesChanged = true;
+  }
+
+  // ---------- save ----------
+
+  discard(): void {
+    if (this.lastSaved) this.patch(this.lastSaved);
+    this.invalidLinks = [];
+    this.errorMessage = '';
+    this.successMessage = '';
+  }
+
+  focusField(control: string, event: Event): void {
+    event.preventDefault();
+    document.getElementById('ws-' + control)?.focus();
   }
 
   onSubmit(): void {
-    if (this.form.invalid || this.isSaving) {
+    if (this.isSaving || !this.canEdit) return;
+    this.successMessage = '';
+
+    if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.invalidLinks = this.apps
+        .flatMap(app => app.links)
+        .filter(l => this.form.get(l.control)?.invalid)
+        .map(l => ({ control: l.control, labelKey: l.labelKey }));
+      setTimeout(() => this.summary?.nativeElement.focus());
       return;
     }
+    this.invalidLinks = [];
 
     const v = this.form.getRawValue();
     const clean = (value: string | null | undefined) => (value ?? '').trim() || null;
@@ -211,7 +293,6 @@ export class WebsiteComponent implements OnInit {
 
     this.isSaving = true;
     this.errorMessage = '';
-    this.successMessage = '';
     this.client.update(command).subscribe({
       next: content => {
         this.patch(content);
@@ -219,6 +300,7 @@ export class WebsiteComponent implements OnInit {
         this.isSaving = false;
       },
       error: error => {
+        // The edits stay on screen so they can be saved again.
         this.errorMessage = this.extractError(error) || this.localeService.translate('website.saveFailed');
         this.isSaving = false;
       }
@@ -226,6 +308,7 @@ export class WebsiteComponent implements OnInit {
   }
 
   private patch(content: SiteContentDto): void {
+    this.lastSaved = content;
     this.form.patchValue({
       customerAppStoreUrl: content.customerAppStoreUrl ?? '',
       customerPlayStoreUrl: content.customerPlayStoreUrl ?? '',
@@ -239,7 +322,9 @@ export class WebsiteComponent implements OnInit {
       biographyBodyRu: content.biographyBodyRu ?? ''
     });
     this.images = (content.biographyImageUrls ?? []).map(src => ({ src }));
+    this.imagesChanged = false;
     this.form.markAsPristine();
+    this.form.markAsUntouched();
   }
 
   /** Scales a photo down and re-encodes it as JPEG, so a phone photo is a few hundred KB. */
@@ -279,3 +364,4 @@ export class WebsiteComponent implements OnInit {
     return '';
   }
 }
+
