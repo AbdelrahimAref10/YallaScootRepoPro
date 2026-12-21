@@ -19,8 +19,11 @@ only) renames the method-1 row and pre-fills the test merchant code `Yalla_Scoot
    callbackConfig, merchantLanguage, defaultPaymentMode.
    - `merchantOrderId` = `{OrderCode}_{unix seconds}` (unique per attempt, as SuperPay requires).
    - `signature` = HMAC-SHA256(SecureHashKey, merchantOrderId + amount with 2 decimals + "EGP"), hex.
-3. SuperPay calls the whitelisted webhook `POST https://yallascoot.com/api/payments/webhook`
-   (`PaymentsController` → `HandleSuperPayWebhookCommand`). A payment is marked **Paid** only when the body's
+3. SuperPay calls the whitelisted webhook `https://yallascoot.com/api/payments/webhook` (POST or GET):
+   `callbackConfig` sends it as the success, failure and refund callback URL with `?result=success|failure|refund`,
+   and the same URL goes in the portal's Integration Hub → Callbacks Configuration
+   (`PaymentsController` → `HandleSuperPayWebhookCommand`; query-string fields are read too, and `result` is
+   only used when SuperPay sends no status). A payment is marked **Paid** only when the body's
    signature verifies with the Secure Hash Key; then the cancellation debt, treasury record and company
    ledger are posted once (`CardPaymentCompletion`). A failure marks the payment Failed (customer can retry).
    Paid after a cancel → refund record for the admin. The last webhook body + outcome is shown on the admin page.
@@ -30,9 +33,11 @@ only) renames the method-1 row and pre-fills the test merchant code `Yalla_Scoot
    The app shows "Pay now" on an unpaid card order.
 
 ## Open (needs the SuperPay portal / support)
-- **Webhook body and signature format are not public.** `SuperPayWebhookPayload` reads common field names
+- **Webhook body and signature format are not in the portal either** (Integration Hub only documents the
+  request and its signature, 2026-12-21). `SuperPayWebhookPayload` reads common field names
   (merchantOrderId, status, amount, transactionId/paymentgwOrderId, signature) from JSON or form bodies and
   accepts a signature over the raw body or over merchantOrderId+amount+currency(+status). Confirm against the
   portal's Developers tab and adjust `IsSignedBy` / field names if needed.
-- Callbacks and redirection must be switched on in the portal settings (SuperPay's note).
+- Callbacks must be switched on in the portal: Integration Hub → Callbacks Configuration → channel WEBSITE →
+  Success, Failure and Refund callbacks enabled, each with the webhook URL (SuperPay's note).
 - Refunds are done by hand in the SuperPay portal; the admin then marks the order refunded.

@@ -16,7 +16,10 @@ namespace Application.Features.PaymentMethods.SuperPay
 
         public string BaseUrl { get; }
 
-        /// <summary>Whitelisted by SuperPay for Yalla Scoot; set it in the portal's callback settings.</summary>
+        /// <summary>
+        /// Whitelisted by SuperPay for Yalla Scoot. Every checkout sends it as the success, failure and refund
+        /// callback URL (with ?result=...); the same address goes in the portal's Callbacks Configuration.
+        /// </summary>
         public string WebhookUrl => $"{BaseUrl}/api/payments/webhook";
 
         /// <summary>Where the checkout page sends the customer back. The app's webview closes when it reaches this path.</summary>

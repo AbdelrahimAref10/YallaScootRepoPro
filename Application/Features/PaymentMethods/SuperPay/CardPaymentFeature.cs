@@ -136,7 +136,7 @@ namespace Application.Features.PaymentMethods.SuperPay
                 OrderId = orderId,
                 MerchantOrderId = merchantOrderId,
                 ReturnUrl = urls.BaseUrl + SuperPayUrls.ReturnPath,
-                PaymentUrl = SuperPayGateway.BuildCheckoutUrl(settings, merchantOrderId, amount, $"customer{customerId}", lang, returnUrl)
+                PaymentUrl = SuperPayGateway.BuildCheckoutUrl(settings, merchantOrderId, amount, $"customer{customerId}", lang, returnUrl, urls.WebhookUrl)
             };
         }
     }

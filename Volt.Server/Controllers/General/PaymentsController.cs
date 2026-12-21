@@ -25,6 +25,7 @@ namespace Volt.Server.Controllers.General
 
         /// <summary>SuperPay webhook (whitelisted as https://yallascoot.com/api/payments/webhook). Accepts JSON or form bodies.</summary>
         [HttpPost("webhook")]
+        [HttpGet("webhook")]
         public async Task<IActionResult> Webhook()
         {
             string body;
@@ -34,10 +35,10 @@ namespace Volt.Server.Controllers.General
             var signatureHeader = Request.Headers["signature"].FirstOrDefault()
                 ?? Request.Headers["x-signature"].FirstOrDefault();
 
-            var result = await _mediator.Send(new HandleSuperPayWebhookCommand(body, Request.ContentType, signatureHeader));
+            var result = await _mediator.Send(new HandleSuperPayWebhookCommand(body, Request.ContentType, signatureHeader, Request.QueryString.Value));
             if (result.IsFailure)
             {
-                _logger.LogWarning("SuperPay webhook rejected: {Error}. Body: {Body}", result.Error, body);
+                _logger.LogWarning("SuperPay webhook rejected: {Error}. Query: {Query} Body: {Body}", result.Error, Request.QueryString.Value, body);
                 return BadRequest(new { status = "rejected", message = result.Error });
             }
 
