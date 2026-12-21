@@ -1,5 +1,6 @@
 using Application.Common;
 using Application.Features.Order.Command.CancelOrderCommand;
+using Application.Features.Order.Command.ChangeOrderPaymentToCashCommand;
 using Application.Features.Order.Command.CreateOrderCommand;
 using Application.Features.Order.DTOs;
 using Application.Features.Order.Query.GetCityFeesQuery;
@@ -149,6 +150,23 @@ namespace Volt.Server.Controllers.Customer
         public async Task<IActionResult> StartCardPayment(int orderId, [FromQuery] string? language)
         {
             var result = await _mediator.Send(new StartCardPaymentCommand { OrderId = orderId, Language = language });
+            if (result.IsFailure)
+            {
+                return BadRequest(ProblemDetail.CreateProblemDetail(result.Error));
+            }
+            return Ok(result.Value);
+        }
+
+        /// <summary>
+        /// Card orders whose payment did not go through: pay in cash on delivery instead (refused once the
+        /// card payment went through, a vehicle reached the customer, or the customer may not pay cash).
+        /// </summary>
+        [HttpPost("{orderId:int}/PayCash")]
+        [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ProblemDetail), StatusCodes.Status400BadRequest)]
+        public async Task<IActionResult> PayInCash(int orderId)
+        {
+            var result = await _mediator.Send(new CustomerPayOrderInCashCommand(orderId));
             if (result.IsFailure)
             {
                 return BadRequest(ProblemDetail.CreateProblemDetail(result.Error));
