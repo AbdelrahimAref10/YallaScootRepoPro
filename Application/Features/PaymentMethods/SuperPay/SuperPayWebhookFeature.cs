@@ -15,7 +15,8 @@ namespace Application.Features.PaymentMethods.SuperPay
     /// whitelisted for the merchant). The body is the raw request text (JSON or form fields). A payment is only
     /// marked paid when the body carries a signature made with our Secure Hash Key.
     /// </summary>
-    public record HandleSuperPayWebhookCommand(string Body, string? ContentType, string? SignatureHeader) : IRequest<Result<string>>;
+    /// <param name="Query">The callback URL's query string: our own ?result=success|failure|refund plus anything SuperPay adds.</param>
+    public record HandleSuperPayWebhookCommand(string Body, string? ContentType, string? SignatureHeader, string? Query = null) : IRequest<Result<string>>;
 
     public class HandleSuperPayWebhookCommandHandler : IRequestHandler<HandleSuperPayWebhookCommand, Result<string>>
     {
@@ -34,13 +35,16 @@ namespace Application.Features.PaymentMethods.SuperPay
         {
             var result = await ProcessAsync(request, cancellationToken);
             // Kept for the admin page, so a test payment shows what SuperPay sent and what we did with it.
-            await RememberAsync(request.Body, result.IsSuccess ? result.Value : "REJECTED: " + result.Error, cancellationToken);
+            await RememberAsync($"{request.Query} {request.Body}".Trim(), result.IsSuccess ? result.Value : "REJECTED: " + result.Error, cancellationToken);
             return result;
         }
 
         private async Task<Result<string>> ProcessAsync(HandleSuperPayWebhookCommand request, CancellationToken cancellationToken)
         {
             var fields = SuperPayWebhookPayload.Parse(request.Body, request.ContentType);
+            // Fields SuperPay puts in the query string count too, after the body's.
+            foreach (var (k, v) in SuperPayWebhookPayload.Parse(request.Query?.TrimStart('?') ?? string.Empty, null))
+                fields.TryAdd(k, v);
             if (fields.Count == 0)
                 return Result.Failure<string>("Empty or unreadable body");
 
@@ -57,7 +61,8 @@ namespace Application.Features.PaymentMethods.SuperPay
             if (!SuperPayWebhookPayload.IsSignedBy(settings.SecureHashKey, signature, merchantOrderId!, fields, request.Body))
                 return Result.Failure<string>($"Signature check failed for {merchantOrderId}");
 
-            var status = fields.Get("status", "transactionStatus", "orderStatus", "paymentStatus", "txnStatus");
+            // SuperPay's own status first; the callback URL we gave it (?result=) only when the body has none.
+            var status = fields.Get("status", "transactionStatus", "orderStatus", "paymentStatus", "txnStatus", "result");
             var paid = SuperPayWebhookPayload.IsSuccess(status);
             var failed = SuperPayWebhookPayload.IsFailure(status);
             if (!paid && !failed)

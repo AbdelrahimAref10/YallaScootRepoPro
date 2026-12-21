@@ -113,7 +113,8 @@ namespace Application.Features.PaymentMethods.SuperPay
             decimal amount,
             string? clientId,
             string language,
-            string returnUrl)
+            string returnUrl,
+            string webhookUrl)
         {
             var request = new CheckoutRequest
             {
@@ -129,10 +130,13 @@ namespace Application.Features.PaymentMethods.SuperPay
                 RedirectionURL = returnUrl,
                 DefaultPaymentMode = settings.PaymentMode,
                 MerchantLanguage = language == "AR" ? "AR" : "EN",
+                // Server-to-server notifications (the portal's "Callbacks Configuration"): they go to the webhook,
+                // never to the customer's return page.
                 CallbackConfig = new CallbackPart
                 {
-                    SuccessCallbackUrls = new[] { AppendQuery(returnUrl, "result=success") },
-                    FailureCallbackUrls = new[] { AppendQuery(returnUrl, "result=failure") }
+                    SuccessCallbackUrls = new[] { AppendQuery(webhookUrl, "result=success") },
+                    FailureCallbackUrls = new[] { AppendQuery(webhookUrl, "result=failure") },
+                    RefundCallbackUrls = new[] { AppendQuery(webhookUrl, "result=refund") }
                 }
             };
 
@@ -182,6 +186,7 @@ namespace Application.Features.PaymentMethods.SuperPay
         {
             public string[] SuccessCallbackUrls { get; set; } = Array.Empty<string>();
             public string[] FailureCallbackUrls { get; set; } = Array.Empty<string>();
+            public string[] RefundCallbackUrls { get; set; } = Array.Empty<string>();
         }
     }
 }
