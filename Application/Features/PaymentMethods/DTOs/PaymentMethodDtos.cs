@@ -3,7 +3,7 @@ namespace Application.Features.PaymentMethods.DTOs
     /// <summary>Customer app: one enabled payment method. <see cref="Method"/> is the value sent as PaymentMethodId.</summary>
     public class PaymentMethodOptionDto
     {
-        /// <summary>PaymentMethod enum int: Cash=0, PayPal=1.</summary>
+        /// <summary>PaymentMethod enum int: Cash=0, Card=1 (SuperPay).</summary>
         public int Method { get; set; }
         public string NameEn { get; set; } = string.Empty;
         public string NameAr { get; set; } = string.Empty;
@@ -12,9 +12,9 @@ namespace Application.Features.PaymentMethods.DTOs
     /// <summary>Admin: a payment method with its names, switch and position.</summary>
     public class AdminPaymentMethodDto
     {
-        /// <summary>PaymentMethod enum int: Cash=0, PayPal=1.</summary>
+        /// <summary>PaymentMethod enum int: Cash=0, Card=1 (SuperPay).</summary>
         public int Method { get; set; }
-        /// <summary>Enum name ("Cash", "PayPal"), fixed.</summary>
+        /// <summary>Enum name ("Cash", "Card"), fixed.</summary>
         public string Code { get; set; } = string.Empty;
         public string NameEn { get; set; } = string.Empty;
         public string NameAr { get; set; } = string.Empty;

@@ -320,7 +320,7 @@
         }
         <ul class="dsh-legend">
           <li><span class="dsh-key dsh-key--a"></span>{{ 'dash.cash' | t }}<strong>{{ money(data()?.payments?.cashPaid) }}</strong></li>
-          <li><span class="dsh-key dsh-key--b"></span>PayPal<strong>{{ money(data()?.payments?.payPalPaid) }}</strong></li>
+          <li><span class="dsh-key dsh-key--b"></span>{{ 'common.card' | t }}<strong>{{ money(data()?.payments?.cardPaid) }}</strong></li>
         </ul>
         <dl class="dsh-facts">
           <div><dt>{{ 'dash.pendingPayments' | t }}</dt><dd>{{ money(data()?.payments?.pending) }}</dd></div>

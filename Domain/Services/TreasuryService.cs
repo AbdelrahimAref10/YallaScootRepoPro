@@ -21,18 +21,20 @@ namespace Domain.Services
         }
 
         /// <summary>
-        /// Creates a treasury record for PayPal payment when payment is successful
+        /// Creates a treasury record for a successful online card payment (SuperPay).
         /// </summary>
-        public static CompanyTreasury CreatePayPalPaymentRecord(
+        public static CompanyTreasury CreateCardPaymentRecord(
             decimal amount,
             string orderCode,
+            string? transactionId = null,
             string? createdBy = null)
         {
+            var reference = string.IsNullOrWhiteSpace(transactionId) ? string.Empty : $" ({transactionId})";
             return CompanyTreasury.Create(
                 debitAmount: amount,
                 creditAmount: 0,
-                descriptionAr: $"دفع PayPal للطلب {orderCode}",
-                descriptionEng: $"PayPal payment for order {orderCode}",
+                descriptionAr: $"دفع بالكارت للطلب {orderCode}{reference}",
+                descriptionEng: $"Card payment for order {orderCode}{reference}",
                 createdBy: createdBy);
         }
 

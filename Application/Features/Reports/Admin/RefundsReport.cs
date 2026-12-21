@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Application.Features.Reports.Admin
 {
-    /// <summary>PayPal amounts to refund to customers after cancellations.</summary>
+    /// <summary>Card amounts to refund to customers after cancellations.</summary>
     public class RefundsReport : IReport
     {
         private readonly DatabaseContext _context;
@@ -38,7 +38,7 @@ namespace Application.Features.Reports.Admin
                 })
                 .ToListAsync(ct);
 
-            var b = new ReportBuilder(Key, "PayPal refunds")
+            var b = new ReportBuilder(Key, "Card refunds")
                 .Text("orderCode", "Order").DateTime("date", "Date").Text("customer", "Customer").Text("mobile", "Mobile").Text("merchant", "Merchant")
                 .Money("orderTotal", "Order total").Money("cancellationFees", "Cancellation fees").Money("refundable", "Refundable")
                 .Badge("refundState", "Status");

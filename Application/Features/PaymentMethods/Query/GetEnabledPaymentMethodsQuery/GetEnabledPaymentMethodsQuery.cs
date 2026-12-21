@@ -1,3 +1,5 @@
+using Application.Features.PaymentMethods.SuperPay;
+using Domain.Enums;
 using Application.Features.PaymentMethods.DTOs;
 using CSharpFunctionalExtensions;
 using Infrastructure;
@@ -31,6 +33,11 @@ namespace Application.Features.PaymentMethods.Query.GetEnabledPaymentMethodsQuer
                     NameAr = p.NameAr
                 })
                 .ToListAsync(cancellationToken);
+
+            // Card needs the SuperPay settings; until the admin fills them the app does not offer it.
+            if (items.Any(i => i.Method == (int)PaymentMethod.Card)
+                && !(await SuperPaySettings.LoadAsync(_context, cancellationToken)).IsConfigured)
+                items.RemoveAll(i => i.Method == (int)PaymentMethod.Card);
 
             return Result.Success(items);
         }

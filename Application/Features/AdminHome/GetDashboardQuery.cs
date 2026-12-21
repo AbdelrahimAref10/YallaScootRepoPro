@@ -378,7 +378,7 @@ namespace Application.Features.AdminHome
             dto.Payments = new DashboardPaymentsDto
             {
                 CashPaid = Paid(PaymentMethod.Cash),
-                PayPalPaid = Paid(PaymentMethod.PayPal),
+                CardPaid = Paid(PaymentMethod.Card),
                 Pending = payments.Where(p => p.State == PaymentState.Pending).Sum(p => p.Total),
                 Failed = payments.Where(p => p.State == PaymentState.Failed).Sum(p => p.Total),
                 Refunded = payments.Where(p => p.State == PaymentState.Refunded).Sum(p => p.Total),

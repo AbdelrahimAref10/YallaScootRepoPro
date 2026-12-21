@@ -17,7 +17,7 @@ namespace Domain.Enums
         DeliveryCashFloatReceived = 12,
         /// <summary>Delivery returned unused float to company (ليه/تصفير) — OrderId null.</summary>
         DeliveryCashFloatReturned = 13,
-        /// <summary>Company debit for full order total (cash first customer delivery, or PayPal capture).</summary>
+        /// <summary>Company debit for full order total (cash first customer delivery, or card payment).</summary>
         OrderTotalDebitedToCompany = 14,
         /// <summary>Fault party debit after non-delivery (vehicle or whole order).</summary>
         NonDeliveryFaultDebit = 15,

@@ -1602,8 +1602,8 @@ export class OrderDetailComponent implements OnInit, OnDestroy {
     switch (method) {
       case PaymentMethod.Cash:
         return this.localeService.translate('common.cash');
-      case PaymentMethod.PayPal:
-        return this.localeService.translate('common.paypal');
+      case PaymentMethod.Card:
+        return this.localeService.translate('common.card');
       default:
         return this.localeService.translate('common.noData');
     }

@@ -3,6 +3,10 @@ using Domain.Enums;
 
 namespace Domain.Models
 {
+    /// <summary>
+    /// Amount to give back to a customer who paid online (card) and then cancelled. The class and table keep
+    /// the old PayPal name so existing rows and the schema stay as they are.
+    /// </summary>
     public class RefundablePaypalAmount : IAuditable
     {
         // Private setters for encapsulation

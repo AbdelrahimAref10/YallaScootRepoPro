@@ -4996,65 +4996,6 @@ export class CustomerOrderClient {
         }
         return _observableOf(null as any);
     }
-
-    completePayPalPayment(request: CompletePayPalPaymentRequestDto): Observable<CompletePayPalPaymentResponseDto> {
-        let url_ = this.baseUrl + "/api/customer/CustomerOrder/CompletePayPalPayment";
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(request);
-
-        let options_ : any = {
-            body: content_,
-            observe: "response",
-            responseType: "blob",
-            headers: new HttpHeaders({
-                "Content-Type": "application/json",
-                "Accept": "application/json"
-            })
-        };
-
-        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processCompletePayPalPayment(response_);
-        })).pipe(_observableCatch((response_: any) => {
-            if (response_ instanceof HttpResponseBase) {
-                try {
-                    return this.processCompletePayPalPayment(response_ as any);
-                } catch (e) {
-                    return _observableThrow(e) as any as Observable<CompletePayPalPaymentResponseDto>;
-                }
-            } else
-                return _observableThrow(response_) as any as Observable<CompletePayPalPaymentResponseDto>;
-        }));
-    }
-
-    protected processCompletePayPalPayment(response: HttpResponseBase): Observable<CompletePayPalPaymentResponseDto> {
-        const status = response.status;
-        const responseBlob =
-            response instanceof HttpResponse ? response.body :
-            (response as any).error instanceof Blob ? (response as any).error : undefined;
-
-        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            let result200: any = null;
-            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = CompletePayPalPaymentResponseDto.fromJS(resultData200);
-            return _observableOf(result200);
-            }));
-        } else if (status === 400) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            let result400: any = null;
-            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = ProblemDetail.fromJS(resultData400);
-            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
-            }));
-        } else if (status !== 200 && status !== 204) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            }));
-        }
-        return _observableOf(null as any);
-    }
 }
 
 @Injectable({
@@ -9963,6 +9904,120 @@ export class AdminPaymentMethodClient {
         }
         return _observableOf(null as any);
     }
+    getSuperPay(): Observable<AdminSuperPaySettingsDto> {
+        let url_ = this.baseUrl + "/api/admin/AdminPaymentMethod/SuperPay";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetSuperPay(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetSuperPay(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<AdminSuperPaySettingsDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<AdminSuperPaySettingsDto>;
+        }));
+    }
+
+    protected processGetSuperPay(response: HttpResponseBase): Observable<AdminSuperPaySettingsDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = AdminSuperPaySettingsDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ProblemDetail.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    updateSuperPay(command: UpdateSuperPaySettingsCommand): Observable<AdminSuperPaySettingsDto> {
+        let url_ = this.baseUrl + "/api/admin/AdminPaymentMethod/SuperPay";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(command);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processUpdateSuperPay(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processUpdateSuperPay(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<AdminSuperPaySettingsDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<AdminSuperPaySettingsDto>;
+        }));
+    }
+
+    protected processUpdateSuperPay(response: HttpResponseBase): Observable<AdminSuperPaySettingsDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = AdminSuperPaySettingsDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ProblemDetail.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
 }
 
 @Injectable({
@@ -16316,7 +16371,7 @@ export class ReportKpiDto {
 
 export enum PaymentMethod {
     Cash = 0,
-    PayPal = 1,
+    Card = 1,
 }
 
 export enum PaymentState {
@@ -18740,8 +18795,9 @@ export class OrderDto {
     paymentMethod!: PaymentMethod;
     orderState!: OrderState;
     createdDate!: Date;
+    paymentUrl!: string | null;
+    paymentReturnUrl!: string | null;
     payPalApproveLink!: string | null;
-    payPalOrderId!: string | null;
     riders!: CustomerOrderRiderDto[] | null;
     priceBreakdown!: OrderPriceBreakdownDto | null;
 
@@ -18772,7 +18828,8 @@ export class OrderDto {
             this.orderState = _data["orderState"] !== undefined ? _data["orderState"] : <any>null;
             this.createdDate = _data["createdDate"] ? new Date(_data["createdDate"].toString()) : <any>null;
             this.payPalApproveLink = _data["payPalApproveLink"] !== undefined ? _data["payPalApproveLink"] : <any>null;
-            this.payPalOrderId = _data["payPalOrderId"] !== undefined ? _data["payPalOrderId"] : <any>null;
+            this.paymentUrl = _data["paymentUrl"] !== undefined ? _data["paymentUrl"] : <any>null;
+            this.paymentReturnUrl = _data["paymentReturnUrl"] !== undefined ? _data["paymentReturnUrl"] : <any>null;
             if (Array.isArray(_data["riders"])) {
                 this.riders = [] as any;
                 for (let item of _data["riders"])
@@ -18819,7 +18876,8 @@ export class OrderDto {
         data["orderState"] = this.orderState !== undefined ? this.orderState : <any>null;
         data["createdDate"] = this.createdDate ? this.createdDate.toISOString() : <any>null;
         data["payPalApproveLink"] = this.payPalApproveLink !== undefined ? this.payPalApproveLink : <any>null;
-        data["payPalOrderId"] = this.payPalOrderId !== undefined ? this.payPalOrderId : <any>null;
+        data["paymentUrl"] = this.paymentUrl !== undefined ? this.paymentUrl : <any>null;
+        data["paymentReturnUrl"] = this.paymentReturnUrl !== undefined ? this.paymentReturnUrl : <any>null;
         if (Array.isArray(this.riders)) {
             data["riders"] = [];
             for (let item of this.riders)
@@ -19038,61 +19096,6 @@ export class PagedResultOfOrderDto {
         data["totalPages"] = this.totalPages !== undefined ? this.totalPages : <any>null;
         data["hasPreviousPage"] = this.hasPreviousPage !== undefined ? this.hasPreviousPage : <any>null;
         data["hasNextPage"] = this.hasNextPage !== undefined ? this.hasNextPage : <any>null;
-        return data;
-    }
-}
-
-export class CompletePayPalPaymentResponseDto {
-    isSuccess!: boolean;
-    transactionId!: string | null;
-    message!: string;
-
-    init(_data?: any) {
-        if (_data) {
-            this.isSuccess = _data["isSuccess"] !== undefined ? _data["isSuccess"] : <any>null;
-            this.transactionId = _data["transactionId"] !== undefined ? _data["transactionId"] : <any>null;
-            this.message = _data["message"] !== undefined ? _data["message"] : <any>null;
-        }
-    }
-
-    static fromJS(data: any): CompletePayPalPaymentResponseDto {
-        data = typeof data === 'object' ? data : {};
-        let result = new CompletePayPalPaymentResponseDto();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["isSuccess"] = this.isSuccess !== undefined ? this.isSuccess : <any>null;
-        data["transactionId"] = this.transactionId !== undefined ? this.transactionId : <any>null;
-        data["message"] = this.message !== undefined ? this.message : <any>null;
-        return data;
-    }
-}
-
-export class CompletePayPalPaymentRequestDto {
-    orderId!: number;
-    payPalOrderId!: string;
-
-    init(_data?: any) {
-        if (_data) {
-            this.orderId = _data["orderId"] !== undefined ? _data["orderId"] : <any>null;
-            this.payPalOrderId = _data["payPalOrderId"] !== undefined ? _data["payPalOrderId"] : <any>null;
-        }
-    }
-
-    static fromJS(data: any): CompletePayPalPaymentRequestDto {
-        data = typeof data === 'object' ? data : {};
-        let result = new CompletePayPalPaymentRequestDto();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["orderId"] = this.orderId !== undefined ? this.orderId : <any>null;
-        data["payPalOrderId"] = this.payPalOrderId !== undefined ? this.payPalOrderId : <any>null;
         return data;
     }
 }
@@ -20654,7 +20657,7 @@ export class DashboardStateCountDto {
 
 export class DashboardPaymentsDto {
     cashPaid!: number;
-    payPalPaid!: number;
+    cardPaid!: number;
     pending!: number;
     failed!: number;
     refunded!: number;
@@ -20663,7 +20666,7 @@ export class DashboardPaymentsDto {
     init(_data?: any) {
         if (_data) {
             this.cashPaid = _data["cashPaid"] !== undefined ? _data["cashPaid"] : <any>null;
-            this.payPalPaid = _data["payPalPaid"] !== undefined ? _data["payPalPaid"] : <any>null;
+            this.cardPaid = _data["cardPaid"] !== undefined ? _data["cardPaid"] : <any>null;
             this.pending = _data["pending"] !== undefined ? _data["pending"] : <any>null;
             this.failed = _data["failed"] !== undefined ? _data["failed"] : <any>null;
             this.refunded = _data["refunded"] !== undefined ? _data["refunded"] : <any>null;
@@ -20681,7 +20684,7 @@ export class DashboardPaymentsDto {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["cashPaid"] = this.cashPaid !== undefined ? this.cashPaid : <any>null;
-        data["payPalPaid"] = this.payPalPaid !== undefined ? this.payPalPaid : <any>null;
+        data["cardPaid"] = this.cardPaid !== undefined ? this.cardPaid : <any>null;
         data["pending"] = this.pending !== undefined ? this.pending : <any>null;
         data["failed"] = this.failed !== undefined ? this.failed : <any>null;
         data["refunded"] = this.refunded !== undefined ? this.refunded : <any>null;
@@ -22948,6 +22951,97 @@ export class UpdatePaymentMethodCommand {
         data["nameAr"] = this.nameAr !== undefined ? this.nameAr : <any>null;
         data["isEnabled"] = this.isEnabled !== undefined ? this.isEnabled : <any>null;
         data["sortOrder"] = this.sortOrder !== undefined ? this.sortOrder : <any>null;
+        return data;
+    }
+}
+
+export class AdminSuperPaySettingsDto {
+    merchantCode!: string;
+    hasApiKey!: boolean;
+    apiKeyHint!: string | null;
+    hasSecureHashKey!: boolean;
+    baseUrl!: string;
+    paymentMode!: string;
+    isConfigured!: boolean;
+    webhookUrl!: string;
+    lastWebhook!: string | null;
+    updatedAt!: string | null;
+    updatedBy!: string | null;
+
+    init(_data?: any) {
+        if (_data) {
+            this.merchantCode = _data["merchantCode"] !== undefined ? _data["merchantCode"] : <any>null;
+            this.hasApiKey = _data["hasApiKey"] !== undefined ? _data["hasApiKey"] : <any>null;
+            this.apiKeyHint = _data["apiKeyHint"] !== undefined ? _data["apiKeyHint"] : <any>null;
+            this.hasSecureHashKey = _data["hasSecureHashKey"] !== undefined ? _data["hasSecureHashKey"] : <any>null;
+            this.baseUrl = _data["baseUrl"] !== undefined ? _data["baseUrl"] : <any>null;
+            this.paymentMode = _data["paymentMode"] !== undefined ? _data["paymentMode"] : <any>null;
+            this.isConfigured = _data["isConfigured"] !== undefined ? _data["isConfigured"] : <any>null;
+            this.webhookUrl = _data["webhookUrl"] !== undefined ? _data["webhookUrl"] : <any>null;
+            this.lastWebhook = _data["lastWebhook"] !== undefined ? _data["lastWebhook"] : <any>null;
+            this.updatedAt = _data["updatedAt"] !== undefined ? _data["updatedAt"] : <any>null;
+            this.updatedBy = _data["updatedBy"] !== undefined ? _data["updatedBy"] : <any>null;
+        }
+    }
+
+    static fromJS(data: any): AdminSuperPaySettingsDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new AdminSuperPaySettingsDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["merchantCode"] = this.merchantCode !== undefined ? this.merchantCode : <any>null;
+        data["hasApiKey"] = this.hasApiKey !== undefined ? this.hasApiKey : <any>null;
+        data["apiKeyHint"] = this.apiKeyHint !== undefined ? this.apiKeyHint : <any>null;
+        data["hasSecureHashKey"] = this.hasSecureHashKey !== undefined ? this.hasSecureHashKey : <any>null;
+        data["baseUrl"] = this.baseUrl !== undefined ? this.baseUrl : <any>null;
+        data["paymentMode"] = this.paymentMode !== undefined ? this.paymentMode : <any>null;
+        data["isConfigured"] = this.isConfigured !== undefined ? this.isConfigured : <any>null;
+        data["webhookUrl"] = this.webhookUrl !== undefined ? this.webhookUrl : <any>null;
+        data["lastWebhook"] = this.lastWebhook !== undefined ? this.lastWebhook : <any>null;
+        data["updatedAt"] = this.updatedAt !== undefined ? this.updatedAt : <any>null;
+        data["updatedBy"] = this.updatedBy !== undefined ? this.updatedBy : <any>null;
+        return data;
+    }
+}
+
+export class UpdateSuperPaySettingsCommand {
+    merchantCode!: string;
+    apiKey!: string | null;
+    secureHashKey!: string | null;
+    baseUrl!: string | null;
+    paymentMode!: string | null;
+    clearSecrets!: boolean;
+
+    init(_data?: any) {
+        if (_data) {
+            this.merchantCode = _data["merchantCode"] !== undefined ? _data["merchantCode"] : <any>null;
+            this.apiKey = _data["apiKey"] !== undefined ? _data["apiKey"] : <any>null;
+            this.secureHashKey = _data["secureHashKey"] !== undefined ? _data["secureHashKey"] : <any>null;
+            this.baseUrl = _data["baseUrl"] !== undefined ? _data["baseUrl"] : <any>null;
+            this.paymentMode = _data["paymentMode"] !== undefined ? _data["paymentMode"] : <any>null;
+            this.clearSecrets = _data["clearSecrets"] !== undefined ? _data["clearSecrets"] : <any>null;
+        }
+    }
+
+    static fromJS(data: any): UpdateSuperPaySettingsCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new UpdateSuperPaySettingsCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["merchantCode"] = this.merchantCode !== undefined ? this.merchantCode : <any>null;
+        data["apiKey"] = this.apiKey !== undefined ? this.apiKey : <any>null;
+        data["secureHashKey"] = this.secureHashKey !== undefined ? this.secureHashKey : <any>null;
+        data["baseUrl"] = this.baseUrl !== undefined ? this.baseUrl : <any>null;
+        data["paymentMode"] = this.paymentMode !== undefined ? this.paymentMode : <any>null;
+        data["clearSecrets"] = this.clearSecrets !== undefined ? this.clearSecrets : <any>null;
         return data;
     }
 }

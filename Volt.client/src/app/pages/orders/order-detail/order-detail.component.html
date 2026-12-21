@@ -387,7 +387,7 @@
           @if (order.refundablePaypalAmount; as refund) {
             <div class="oz-extra">
               <div>
-                <strong>{{ 'orders.paypalRefund' | t }} · {{ refund.refundableAmount | number: '1.2-2' }} {{ 'common.currency' | t }}</strong>
+                <strong>{{ 'orders.cardRefund' | t }} · {{ refund.refundableAmount | number: '1.2-2' }} {{ 'common.currency' | t }}</strong>
                 <span>{{ (order.moneyRefunded ? 'orders.moneyRefunded' : 'orders.refundPending') | t }}</span>
               </div>
               <ng-container *appHasPermission="'Admin.Orders.Edit'">

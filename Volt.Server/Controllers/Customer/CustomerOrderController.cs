@@ -1,14 +1,13 @@
 using Application.Common;
 using Application.Features.Order.Command.CancelOrderCommand;
 using Application.Features.Order.Command.CreateOrderCommand;
-using Application.Features.Order.Command.PayPalPaymentCommands.CompletePayPalPaymentCommand;
-using Application.Features.Order.Command.PayPalPaymentCommands.CompletePayPalPaymentCommand.DTOs;
 using Application.Features.Order.DTOs;
 using Application.Features.Order.Query.GetCityFeesQuery;
 using Application.Features.Order.Query.GetCustomerAvailableVehiclesQuery;
 using Application.Features.Order.Query.GetCustomerOrderDeliveryFeesQuery;
 using Application.Features.Order.Query.GetCustomerOrdersQuery;
 using Application.Features.Order.Query.GetReservedVehiclePerSubCategoryQuery;
+using Application.Features.PaymentMethods.SuperPay;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -140,18 +139,30 @@ namespace Volt.Server.Controllers.Customer
             return Ok(result.Value);
         }
 
-        [HttpPost("CompletePayPalPayment")]
-        [ProducesResponseType(typeof(CompletePayPalPaymentResponseDto), StatusCodes.Status200OK)]
+        /// <summary>
+        /// Card orders: a new SuperPay checkout page for this unpaid order (the first one comes with the create
+        /// response). Open PaymentUrl in a webview; it ends on ReturnUrl, then ask PaymentStatus.
+        /// </summary>
+        [HttpPost("{orderId:int}/CardPayment")]
+        [ProducesResponseType(typeof(CardPaymentLinkDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetail), StatusCodes.Status400BadRequest)]
-        public async Task<IActionResult> CompletePayPalPayment([FromBody] CompletePayPalPaymentRequestDto request)
+        public async Task<IActionResult> StartCardPayment(int orderId, [FromQuery] string? language)
         {
-            var command = new CompletePayPalPaymentCommand
+            var result = await _mediator.Send(new StartCardPaymentCommand { OrderId = orderId, Language = language });
+            if (result.IsFailure)
             {
-                OrderId = request.OrderId,
-                PayPalOrderId = request.PayPalOrderId
-            };
+                return BadRequest(ProblemDetail.CreateProblemDetail(result.Error));
+            }
+            return Ok(result.Value);
+        }
 
-            var result = await _mediator.Send(command);
+        /// <summary>Payment state of this order of the customer's (Pending=0, Paid=1, Failed=2, Refunded=3). SuperPay's webhook sets it.</summary>
+        [HttpGet("{orderId:int}/PaymentStatus")]
+        [ProducesResponseType(typeof(CardPaymentStatusDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ProblemDetail), StatusCodes.Status400BadRequest)]
+        public async Task<IActionResult> GetPaymentStatus(int orderId)
+        {
+            var result = await _mediator.Send(new GetCardPaymentStatusQuery(orderId));
             if (result.IsFailure)
             {
                 return BadRequest(ProblemDetail.CreateProblemDetail(result.Error));
