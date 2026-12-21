@@ -154,6 +154,13 @@
           </select>
         </div>
         <div class="st__field">
+          <label class="st__label">
+            <input type="checkbox" name="trustUnsignedCallbacks" [(ngModel)]="spForm.trustUnsignedCallbacks" [disabled]="!canEdit" />
+            {{ 'paymentMethods.trustUnsignedCallbacks' | t }}
+          </label>
+          <small>{{ 'paymentMethods.trustUnsignedCallbacksHint' | t }}</small>
+        </div>
+        <div class="st__field">
           <label class="st__label" for="sp-base">{{ 'paymentMethods.baseUrl' | t }}</label>
           <input id="sp-base" name="baseUrl" type="url" dir="ltr" maxlength="500"
                  class="st__input st__input--ltr" [(ngModel)]="spForm.baseUrl" [disabled]="!canEdit" />

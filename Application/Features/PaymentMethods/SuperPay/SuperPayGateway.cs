@@ -15,7 +15,8 @@ namespace Application.Features.PaymentMethods.SuperPay
         string ApiKey,
         string SecureHashKey,
         string BaseUrl,
-        string PaymentMode)
+        string PaymentMode,
+        bool TrustUnsignedCallbacks = false)
     {
         public const string DefaultBaseUrl = "https://merchant.super-pay.com";
         public const string DefaultPaymentMode = "THREE_DS";
@@ -34,7 +35,8 @@ namespace Application.Features.PaymentMethods.SuperPay
                 AppSettingKeys.SuperPayApiKey,
                 AppSettingKeys.SuperPaySecureHashKey,
                 AppSettingKeys.SuperPayBaseUrl,
-                AppSettingKeys.SuperPayPaymentMode
+                AppSettingKeys.SuperPayPaymentMode,
+                AppSettingKeys.SuperPayTrustUnsignedCallbacks
             };
 
             var values = await context.AppSettings
@@ -52,7 +54,8 @@ namespace Application.Features.PaymentMethods.SuperPay
                 Get(AppSettingKeys.SuperPayApiKey),
                 Get(AppSettingKeys.SuperPaySecureHashKey),
                 string.IsNullOrWhiteSpace(baseUrl) ? DefaultBaseUrl : baseUrl.TrimEnd('/'),
-                PaymentModes.Contains(mode) ? mode : DefaultPaymentMode);
+                PaymentModes.Contains(mode) ? mode : DefaultPaymentMode,
+                string.Equals(Get(AppSettingKeys.SuperPayTrustUnsignedCallbacks), "true", StringComparison.OrdinalIgnoreCase));
         }
     }
 

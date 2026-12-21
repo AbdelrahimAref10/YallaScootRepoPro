@@ -22962,6 +22962,7 @@ export class AdminSuperPaySettingsDto {
     hasSecureHashKey!: boolean;
     baseUrl!: string;
     paymentMode!: string;
+    trustUnsignedCallbacks!: boolean;
     isConfigured!: boolean;
     webhookUrl!: string;
     lastWebhook!: string | null;
@@ -22976,6 +22977,7 @@ export class AdminSuperPaySettingsDto {
             this.hasSecureHashKey = _data["hasSecureHashKey"] !== undefined ? _data["hasSecureHashKey"] : <any>null;
             this.baseUrl = _data["baseUrl"] !== undefined ? _data["baseUrl"] : <any>null;
             this.paymentMode = _data["paymentMode"] !== undefined ? _data["paymentMode"] : <any>null;
+            this.trustUnsignedCallbacks = _data["trustUnsignedCallbacks"] !== undefined ? _data["trustUnsignedCallbacks"] : <any>null;
             this.isConfigured = _data["isConfigured"] !== undefined ? _data["isConfigured"] : <any>null;
             this.webhookUrl = _data["webhookUrl"] !== undefined ? _data["webhookUrl"] : <any>null;
             this.lastWebhook = _data["lastWebhook"] !== undefined ? _data["lastWebhook"] : <any>null;
@@ -22999,6 +23001,7 @@ export class AdminSuperPaySettingsDto {
         data["hasSecureHashKey"] = this.hasSecureHashKey !== undefined ? this.hasSecureHashKey : <any>null;
         data["baseUrl"] = this.baseUrl !== undefined ? this.baseUrl : <any>null;
         data["paymentMode"] = this.paymentMode !== undefined ? this.paymentMode : <any>null;
+        data["trustUnsignedCallbacks"] = this.trustUnsignedCallbacks !== undefined ? this.trustUnsignedCallbacks : <any>null;
         data["isConfigured"] = this.isConfigured !== undefined ? this.isConfigured : <any>null;
         data["webhookUrl"] = this.webhookUrl !== undefined ? this.webhookUrl : <any>null;
         data["lastWebhook"] = this.lastWebhook !== undefined ? this.lastWebhook : <any>null;
@@ -23014,6 +23017,7 @@ export class UpdateSuperPaySettingsCommand {
     secureHashKey!: string | null;
     baseUrl!: string | null;
     paymentMode!: string | null;
+    trustUnsignedCallbacks!: boolean | null;
     clearSecrets!: boolean;
 
     init(_data?: any) {
@@ -23023,6 +23027,7 @@ export class UpdateSuperPaySettingsCommand {
             this.secureHashKey = _data["secureHashKey"] !== undefined ? _data["secureHashKey"] : <any>null;
             this.baseUrl = _data["baseUrl"] !== undefined ? _data["baseUrl"] : <any>null;
             this.paymentMode = _data["paymentMode"] !== undefined ? _data["paymentMode"] : <any>null;
+            this.trustUnsignedCallbacks = _data["trustUnsignedCallbacks"] !== undefined ? _data["trustUnsignedCallbacks"] : <any>null;
             this.clearSecrets = _data["clearSecrets"] !== undefined ? _data["clearSecrets"] : <any>null;
         }
     }
@@ -23041,6 +23046,7 @@ export class UpdateSuperPaySettingsCommand {
         data["secureHashKey"] = this.secureHashKey !== undefined ? this.secureHashKey : <any>null;
         data["baseUrl"] = this.baseUrl !== undefined ? this.baseUrl : <any>null;
         data["paymentMode"] = this.paymentMode !== undefined ? this.paymentMode : <any>null;
+        data["trustUnsignedCallbacks"] = this.trustUnsignedCallbacks !== undefined ? this.trustUnsignedCallbacks : <any>null;
         data["clearSecrets"] = this.clearSecrets !== undefined ? this.clearSecrets : <any>null;
         return data;
     }

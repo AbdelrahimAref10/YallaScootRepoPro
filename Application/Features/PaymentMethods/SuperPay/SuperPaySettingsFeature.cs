@@ -18,6 +18,8 @@ namespace Application.Features.PaymentMethods.SuperPay
         public string BaseUrl { get; set; } = SuperPaySettings.DefaultBaseUrl;
         /// <summary>"THREE_DS" or "AUTH_AND_CAP".</summary>
         public string PaymentMode { get; set; } = SuperPaySettings.DefaultPaymentMode;
+        /// <summary>Accept callbacks whose signature cannot be verified when merchant code, currency and amount match.</summary>
+        public bool TrustUnsignedCallbacks { get; set; }
         /// <summary>Merchant code, API key and Secure Hash Key are all set: card payments can start.</summary>
         public bool IsConfigured { get; set; }
         /// <summary>The address to give SuperPay as the webhook (must be whitelisted on their side).</summary>
@@ -41,6 +43,8 @@ namespace Application.Features.PaymentMethods.SuperPay
         public string? SecureHashKey { get; set; }
         public string? BaseUrl { get; set; }
         public string? PaymentMode { get; set; }
+        /// <summary>Null keeps the saved value.</summary>
+        public bool? TrustUnsignedCallbacks { get; set; }
         public bool ClearSecrets { get; set; }
     }
 
@@ -102,6 +106,8 @@ namespace Application.Features.PaymentMethods.SuperPay
             Set(AppSettingKeys.SuperPayMerchantCode, merchantCode);
             Set(AppSettingKeys.SuperPayBaseUrl, baseUrl);
             Set(AppSettingKeys.SuperPayPaymentMode, mode);
+            if (request.TrustUnsignedCallbacks.HasValue)
+                Set(AppSettingKeys.SuperPayTrustUnsignedCallbacks, request.TrustUnsignedCallbacks.Value ? "true" : "false");
 
             if (request.ClearSecrets)
             {
@@ -139,6 +145,7 @@ namespace Application.Features.PaymentMethods.SuperPay
                 HasSecureHashKey = settings.SecureHashKey.Length > 0,
                 BaseUrl = settings.BaseUrl,
                 PaymentMode = settings.PaymentMode,
+                TrustUnsignedCallbacks = settings.TrustUnsignedCallbacks,
                 IsConfigured = settings.IsConfigured,
                 WebhookUrl = _urls.WebhookUrl,
                 LastWebhook = await _context.AppSettings.AsNoTracking()

@@ -43,7 +43,7 @@ export class PaymentMethodsComponent implements OnInit {
 
   superPay: AdminSuperPaySettingsDto | null = null;
   /** The two keys are write-only: empty means keep the saved one. */
-  spForm = { merchantCode: '', apiKey: '', secureHashKey: '', baseUrl: '', paymentMode: 'THREE_DS' };
+  spForm = { merchantCode: '', apiKey: '', secureHashKey: '', baseUrl: '', paymentMode: 'THREE_DS', trustUnsignedCallbacks: false };
   isSavingSuperPay = false;
 
   get canEdit(): boolean {
@@ -86,6 +86,7 @@ export class PaymentMethodsComponent implements OnInit {
     command.secureHashKey = clearSecrets ? null : this.spForm.secureHashKey.trim() || null;
     command.baseUrl = this.spForm.baseUrl.trim() || null;
     command.paymentMode = this.spForm.paymentMode;
+    command.trustUnsignedCallbacks = this.spForm.trustUnsignedCallbacks;
     command.clearSecrets = clearSecrets;
 
     this.client.updateSuperPay(command).subscribe({
@@ -108,7 +109,8 @@ export class PaymentMethodsComponent implements OnInit {
       apiKey: '',
       secureHashKey: '',
       baseUrl: settings.baseUrl ?? '',
-      paymentMode: settings.paymentMode || 'THREE_DS'
+      paymentMode: settings.paymentMode || 'THREE_DS',
+      trustUnsignedCallbacks: !!settings.trustUnsignedCallbacks
     };
   }
 

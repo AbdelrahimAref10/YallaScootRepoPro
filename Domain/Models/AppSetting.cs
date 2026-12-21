@@ -44,5 +44,10 @@ namespace Domain.Models
         public const string SuperPayBaseUrl = "SuperPay.BaseUrl";
         /// <summary>"THREE_DS" (default) or "AUTH_AND_CAP".</summary>
         public const string SuperPayPaymentMode = "SuperPay.PaymentMode";
+        /// <summary>
+        /// "true": accept a SuperPay callback whose signature we cannot verify, when its merchant code, currency and
+        /// amount match the order. SuperPay has not documented how it signs callbacks; switch off once it does.
+        /// </summary>
+        public const string SuperPayTrustUnsignedCallbacks = "SuperPay.TrustUnsignedCallbacks";
     }
 }

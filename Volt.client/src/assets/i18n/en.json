@@ -1924,6 +1924,8 @@
     "baseUrl": "SuperPay address",
     "paymentMode": "Payment mode",
     "modeThreeDs": "3-D Secure (THREE_DS)",
+    "trustUnsignedCallbacks": "Accept SuperPay payment notices whose signature cannot be checked",
+    "trustUnsignedCallbacksHint": "SuperPay has not told us how it signs its payment notices. When on, a notice for our merchant code with the exact order amount marks the order paid. Switch it off once SuperPay sends the signature rule.",
     "modeAuthCap": "Authorize and capture (AUTH_AND_CAP)",
     "webhookUrl": "Webhook address (give it to SuperPay and switch callbacks on in the portal)",
     "lastWebhook": "Last webhook from SuperPay",

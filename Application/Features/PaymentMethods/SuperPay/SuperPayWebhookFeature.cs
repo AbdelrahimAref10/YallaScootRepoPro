@@ -58,8 +58,18 @@ namespace Application.Features.PaymentMethods.SuperPay
                 return Result.Failure<string>("SuperPay is not configured");
 
             var signature = fields.Get("signature", "hash", "secureHash", "hmac") ?? request.SignatureHeader;
-            if (!SuperPayWebhookPayload.IsSignedBy(settings.SecureHashKey, signature, merchantOrderId!, fields, request.Body))
-                return Result.Failure<string>($"Signature check failed for {merchantOrderId}");
+            var verified = SuperPayWebhookPayload.IsSignedBy(settings.SecureHashKey, signature, merchantOrderId!, fields, request.Body);
+            if (!verified)
+            {
+                // SuperPay has not documented how it signs callbacks. Until it does, the admin can accept one
+                // that is for our merchant code, in EGP, with an amount (checked against the order below).
+                var trusted = settings.TrustUnsignedCallbacks
+                    && string.Equals(fields.Get("merchantCode"), settings.MerchantCode, StringComparison.OrdinalIgnoreCase)
+                    && string.Equals(fields.Get("currency") ?? SuperPayGateway.Currency, SuperPayGateway.Currency, StringComparison.OrdinalIgnoreCase)
+                    && SuperPayWebhookPayload.ParseAmount(fields.Get("amount", "totalAmount", "netAmount", "orderAmount")).HasValue;
+                if (!trusted)
+                    return Result.Failure<string>($"Signature check failed for {merchantOrderId}");
+            }
 
             // SuperPay's own status first; the callback URL we gave it (?result=) only when the body has none.
             var status = fields.Get("status", "transactionStatus", "orderStatus", "paymentStatus", "txnStatus", "result");
@@ -72,8 +82,9 @@ namespace Application.Features.PaymentMethods.SuperPay
             var transactionId = fields.Get("transactionId", "paymentgwOrderId", "paymentGwOrderId", "shortOrderId", "referenceNumber", "rrn");
 
             var applied = await CardPaymentCompletion.ApplyAsync(_context, _realtime, orderCode, paid, amount, transactionId, cancellationToken);
+            var note = verified ? string.Empty : " (signature not verified)";
             return applied.IsSuccess
-                ? Result.Success($"{merchantOrderId}: {applied.Value}")
+                ? Result.Success($"{merchantOrderId}: {applied.Value}{note}")
                 : Result.Failure<string>(applied.Error);
         }
 
