@@ -62,6 +62,17 @@ namespace Application.Features.Order.Command.CreateOrderCommand
             if (request.HotelAddress.Length > 500)
                 return Result.Failure("Hotel address must not exceed 500 characters");
 
+            // Column limits in OrderConfiguration: longer text failed the insert
+            // with "An error occurred while saving the entity changes".
+            if (request.HotelName != null && request.HotelName.Trim().Length > 256)
+                return Result.Failure("Hotel name must not exceed 256 characters");
+
+            if (request.HotelPhone != null && request.HotelPhone.Trim().Length > 20)
+                return Result.Failure("Hotel phone must not exceed 20 characters");
+
+            if (request.Notes != null && request.Notes.Length > 1000)
+                return Result.Failure("Notes must not exceed 1000 characters");
+
             if (!Enum.IsDefined(typeof(PaymentMethod), request.PaymentMethodId))
                 return Result.Failure("Invalid payment method");
 
