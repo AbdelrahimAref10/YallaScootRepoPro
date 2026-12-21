@@ -557,7 +557,7 @@ html.dark .orders__pipe--cancelled { --tone: #9aa4b2; }
   color: var(--volt-accent);
 }
 
-.orders__payment--paypal {
+.orders__payment--card {
   background: rgba(36, 89, 199, 0.12);
   color: var(--volt-info);
 }

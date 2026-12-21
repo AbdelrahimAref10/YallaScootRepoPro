@@ -34,12 +34,12 @@ namespace Domain.Models
         public OrderState OrderState { get; private set; } = OrderState.Pending;
         /// <summary>Outstanding cancellation fees collected with this order (مديونية سابقة).</summary>
         public decimal PreviousDebt { get; private set; }
-        /// <summary>True when refund was completed (cash cancel is immediate; PayPal after admin confirms).</summary>
+        /// <summary>True when refund was completed (cash cancel is immediate; card after admin confirms).</summary>
         public bool MoneyRefunded { get; private set; }
         public FaultParty? ReceiptFaultParty { get; private set; }
         public string? ReceiptRejectNote { get; private set; }
 
-        /// <summary>Cash: order total debit already posted to the first delivery. PayPal: company debit at capture.</summary>
+        /// <summary>Cash: order total debit already posted to the first delivery. Card: company debit when the payment is confirmed.</summary>
         public bool OrderTotalDebitedToCompany { get; private set; }
 
         /// <summary>Full order service fee already credited to company (once, on first customer delivery).</summary>
@@ -570,13 +570,13 @@ namespace Domain.Models
 
             ChangeState(OrderState.Cancelled, modifiedBy);
 
-            // Cash: money is considered refunded immediately. PayPal: admin marks refund later.
+            // Cash: money is considered refunded immediately. Card: admin marks refund later.
             MoneyRefunded = PaymentMethodId == (int)PaymentMethod.Cash;
             LastModifiedBy = modifiedBy;
             LastModifiedDate = DateTime.UtcNow;
         }
 
-        /// <summary>Marks company OrderTotal debit as posted (cash first delivery or PayPal capture).</summary>
+        /// <summary>Marks company OrderTotal debit as posted (cash first delivery or card payment).</summary>
         public void MarkOrderTotalDebitedToCompany(string? modifiedBy = null)
         {
             if (OrderTotalDebitedToCompany)
@@ -598,12 +598,12 @@ namespace Domain.Models
         }
 
         /// <summary>
-        /// PayPal capture: company debit OrderTotal once. Returns ledger lines (no DB write).
+        /// Card payment confirmed: company debit OrderTotal once. Returns ledger lines (no DB write).
         /// </summary>
         public IReadOnlyList<OrderLedgerLine> BuildOnlinePaymentCapturedLedgerLines(string? createdBy = null)
         {
-            if (PaymentMethodId != (int)PaymentMethod.PayPal)
-                throw new InvalidOperationException("Online payment ledger is only for PayPal orders.");
+            if (PaymentMethodId != (int)PaymentMethod.Card)
+                throw new InvalidOperationException("Online payment ledger is only for card orders.");
 
             if (OrderTotalDebitedToCompany || OrderTotal <= 0)
                 return Array.Empty<OrderLedgerLine>();
@@ -620,8 +620,8 @@ namespace Domain.Models
                     JournalDirection.Debit,
                     OrderTotal,
                     OrderJournalEntryKind.OrderTotalDebitedToCompany,
-                    $"order:{OrderId}:order-total-debit:paypal",
-                    note: "PayPal payment captured — order total debit to company")
+                    $"order:{OrderId}:order-total-debit:online",
+                    note: "Card payment confirmed — order total debit to company")
             };
 
             RaiseDomainEvent(new OrderLedgerPostsRequested(OrderId, lines, createdBy));

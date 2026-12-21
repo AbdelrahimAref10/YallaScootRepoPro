@@ -32,5 +32,17 @@ namespace Domain.Models
     {
         /// <summary>Phone number the customer app offers to call from the panic button.</summary>
         public const string EmergencyPhone = "EmergencyPhone";
+
+        // SuperPay card gateway, edited on the admin Payment methods page.
+        /// <summary>Merchant code from the SuperPay merchant portal (e.g. the test one, Yalla_Scoot_TST).</summary>
+        public const string SuperPayMerchantCode = "SuperPay.MerchantCode";
+        /// <summary>API key from the portal's Developers tab.</summary>
+        public const string SuperPayApiKey = "SuperPay.ApiKey";
+        /// <summary>Secure Hash Key from the portal's Developers tab: signs each payment request (HMAC-SHA256).</summary>
+        public const string SuperPaySecureHashKey = "SuperPay.SecureHashKey";
+        /// <summary>SuperPay domain; empty means https://merchant.super-pay.com.</summary>
+        public const string SuperPayBaseUrl = "SuperPay.BaseUrl";
+        /// <summary>"THREE_DS" (default) or "AUTH_AND_CAP".</summary>
+        public const string SuperPayPaymentMode = "SuperPay.PaymentMode";
     }
 }

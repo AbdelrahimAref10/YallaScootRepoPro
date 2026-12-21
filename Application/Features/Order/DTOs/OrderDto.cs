@@ -28,8 +28,15 @@ namespace Application.Features.Order.DTOs
         public PaymentMethod PaymentMethod { get; set; }
         public OrderState OrderState { get; set; }
         public DateTime CreatedDate { get; set; }
+        /// <summary>Card orders (create only): the SuperPay checkout page to open in a webview.</summary>
+        public string? PaymentUrl { get; set; }
+        /// <summary>Card orders (create only): the webview closes when it reaches an address starting with this.</summary>
+        public string? PaymentReturnUrl { get; set; }
+        /// <summary>
+        /// Same as <see cref="PaymentUrl"/>, for customer app builds up to 7 (store versions before SuperPay), which
+        /// open this field in their checkout webview. Remove once those builds are gone.
+        /// </summary>
         public string? PayPalApproveLink { get; set; }
-        public string? PayPalOrderId { get; set; }
 
         /// <summary>Customer endpoints only: riders per vehicle trip, with the phone while that trip is under way.</summary>
         public List<CustomerOrderRiderDto>? Riders { get; set; }

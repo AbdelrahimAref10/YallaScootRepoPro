@@ -3,7 +3,9 @@ import { FormsModule } from '@angular/forms';
 import {
   AdminPaymentMethodClient,
   AdminPaymentMethodDto,
-  UpdatePaymentMethodCommand
+  AdminSuperPaySettingsDto,
+  UpdatePaymentMethodCommand,
+  UpdateSuperPaySettingsCommand
 } from '../../core/services/clientAPI';
 import { AuthService } from '../../core/services/auth.service';
 import { LocaleService } from '../../core/services/locale.service';
@@ -26,7 +28,7 @@ interface PaymentMethodRow {
   standalone: true,
   imports: [FormsModule, TranslatePipe],
   templateUrl: './payment-methods.component.html',
-  styleUrls: ['../../shared/styles/settings-table.css']
+  styleUrls: ['../../shared/styles/settings-table.css', './payment-methods.component.css']
 })
 export class PaymentMethodsComponent implements OnInit {
   private readonly client = inject(AdminPaymentMethodClient);
@@ -39,12 +41,75 @@ export class PaymentMethodsComponent implements OnInit {
   errorMessage = '';
   successMessage = '';
 
+  superPay: AdminSuperPaySettingsDto | null = null;
+  /** The two keys are write-only: empty means keep the saved one. */
+  spForm = { merchantCode: '', apiKey: '', secureHashKey: '', baseUrl: '', paymentMode: 'THREE_DS' };
+  isSavingSuperPay = false;
+
   get canEdit(): boolean {
     return this.authService.hasPermission(Permissions.Admin.PaymentMethods.Edit);
   }
 
   ngOnInit(): void {
     this.load();
+    this.loadSuperPay();
+  }
+
+  loadSuperPay(): void {
+    this.client.getSuperPay().subscribe({
+      next: settings => this.applySuperPay(settings),
+      error: error => {
+        this.errorMessage = this.extractErrorMessage(error) || this.localeService.translate('common.failedToLoad');
+      }
+    });
+  }
+
+  saveSuperPay(): void {
+    this.submitSuperPay(false);
+  }
+
+  clearSuperPaySecrets(): void {
+    this.submitSuperPay(true);
+  }
+
+  private submitSuperPay(clearSecrets: boolean): void {
+    if (!this.canEdit || this.isSavingSuperPay) {
+      return;
+    }
+    this.isSavingSuperPay = true;
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    const command = new UpdateSuperPaySettingsCommand();
+    command.merchantCode = this.spForm.merchantCode.trim();
+    command.apiKey = clearSecrets ? null : this.spForm.apiKey.trim() || null;
+    command.secureHashKey = clearSecrets ? null : this.spForm.secureHashKey.trim() || null;
+    command.baseUrl = this.spForm.baseUrl.trim() || null;
+    command.paymentMode = this.spForm.paymentMode;
+    command.clearSecrets = clearSecrets;
+
+    this.client.updateSuperPay(command).subscribe({
+      next: settings => {
+        this.applySuperPay(settings);
+        this.successMessage = this.localeService.translate('paymentMethods.superPaySaved');
+        this.isSavingSuperPay = false;
+      },
+      error: error => {
+        this.errorMessage = this.extractErrorMessage(error) || this.localeService.translate('common.failedToSave');
+        this.isSavingSuperPay = false;
+      }
+    });
+  }
+
+  private applySuperPay(settings: AdminSuperPaySettingsDto): void {
+    this.superPay = settings;
+    this.spForm = {
+      merchantCode: settings.merchantCode ?? '',
+      apiKey: '',
+      secureHashKey: '',
+      baseUrl: settings.baseUrl ?? '',
+      paymentMode: settings.paymentMode || 'THREE_DS'
+    };
   }
 
   load(): void {

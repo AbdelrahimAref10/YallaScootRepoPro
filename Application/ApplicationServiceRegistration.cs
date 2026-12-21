@@ -19,6 +19,7 @@ namespace Application
             services.AddScoped<Features.Delivery.Common.IRiderNotifier, Features.Delivery.Common.RiderNotifier>();
             services.AddScoped<Features.Customer.Common.ICustomerNotifier, Features.Customer.Common.CustomerNotifier>();
             services.AddScoped<Domain.Common.IDomainEventDispatcher, Common.DomainEvents.DomainEventDispatcher>();
+            services.AddSingleton<Features.PaymentMethods.SuperPay.SuperPayUrls>();
 
             services.AddScoped<Features.Customer.Command.AdminCreateCustomerCommand.AdminCreateCustomerCommandValidator>();
             services.AddScoped<Features.Customer.Command.UpdateCustomerCommand.UpdateCustomerCommandValidator>();

@@ -79,11 +79,11 @@ namespace Application.Features.Order.Command.RejectOrderCommand
             await CancellationDebtHelper.RevertUnderPaymentFeesToPendingAsync(_context, order.OrderId, cancellationToken);
 
             var orderPayment = order.OrderPayments.FirstOrDefault();
-            var isPayPal = orderPayment != null && orderPayment.PaymentMethodId == (int)PaymentMethod.PayPal;
-            // Only a captured (Paid) PayPal payment has money to give back.
-            var payPalCaptured = isPayPal && orderPayment!.State == PaymentState.Paid;
+            var isCard = orderPayment != null && orderPayment.PaymentMethodId == (int)PaymentMethod.Card;
+            // Only a paid card order has money to give back.
+            var cardPaid = isCard && orderPayment!.State == PaymentState.Paid;
 
-            if (payPalCaptured)
+            if (cardPaid)
             {
                 var refundableAmount = order.OrderTotal - order.PreviousDebt;
                 if (refundableAmount > 0)
@@ -101,9 +101,9 @@ namespace Application.Features.Order.Command.RejectOrderCommand
 
                 orderPayment!.MarkAsRefunded(_userSession.UserName ?? "System");
             }
-            else if (isPayPal && orderPayment!.State == PaymentState.Pending)
+            else if (isCard && orderPayment!.State == PaymentState.Pending)
             {
-                // Never captured: close the payment so it cannot be captured on a cancelled order.
+                // Never paid: close the payment. A late SuperPay payment is recorded and owed back.
                 orderPayment.MarkAsFailed(_userSession.UserName ?? "System");
             }
 
@@ -127,11 +127,11 @@ namespace Application.Features.Order.Command.RejectOrderCommand
                 reserved.Cancel(_userSession.UserName ?? "System");
             }
 
-            // Cash → MoneyRefunded=true; PayPal → false until admin confirms
+            // Cash → MoneyRefunded=true; card → false until admin confirms
             order.Cancel(_userSession.UserName ?? "System");
 
-            // Unpaid PayPal: nothing was collected, so nothing is owed back (same as cash).
-            if (isPayPal && !payPalCaptured)
+            // Unpaid card order: nothing was collected, so nothing is owed back (same as cash).
+            if (isCard && !cardPaid)
                 order.MarkMoneyRefunded(_userSession.UserName ?? "System");
 
             await _context.SaveChangesAsync(cancellationToken);

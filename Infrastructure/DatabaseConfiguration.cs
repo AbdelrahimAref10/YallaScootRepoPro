@@ -81,11 +81,7 @@ namespace Infrastructure
             // Register Image Service
             services.AddScoped<Infrastructure.Services.IImageService, Infrastructure.Services.ImageService>();
 
-            // Register HttpClientFactory for PayPal service
             services.AddHttpClient();
-
-            // Register PayPal Service
-            services.AddScoped<Infrastructure.Services.IPayPalService, Infrastructure.Services.PayPalService>();
 
             // Register Notification Service
             services.AddScoped<Infrastructure.Services.INotificationService, Infrastructure.Services.NotificationService>();

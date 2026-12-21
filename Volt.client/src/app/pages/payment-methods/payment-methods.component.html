@@ -116,5 +116,77 @@
     }
   </section>
 
+  <section class="st__panel">
+    <form class="sp" (ngSubmit)="saveSuperPay()">
+      <div class="st__card-text">
+        <h2 class="st__card-title">{{ 'paymentMethods.superPayTitle' | t }}</h2>
+        <p class="st__card-hint">{{ 'paymentMethods.superPaySubtitle' | t }}</p>
+        @if (superPay) {
+          <p class="sp__status" [class.sp__status--ok]="superPay.isConfigured">
+            {{ (superPay.isConfigured ? 'paymentMethods.superPayConfigured' : 'paymentMethods.superPayNotConfigured') | t }}
+          </p>
+        }
+      </div>
+
+      <div class="sp__grid">
+        <div class="st__field">
+          <label class="st__label" for="sp-merchant">{{ 'paymentMethods.merchantCode' | t }}</label>
+          <input id="sp-merchant" name="merchantCode" type="text" dir="ltr" maxlength="500" autocomplete="off"
+                 class="st__input st__input--ltr" [(ngModel)]="spForm.merchantCode" [disabled]="!canEdit" />
+        </div>
+        <div class="st__field">
+          <label class="st__label" for="sp-api-key">{{ 'paymentMethods.apiKey' | t }}</label>
+          <input id="sp-api-key" name="apiKey" type="password" dir="ltr" maxlength="500" autocomplete="new-password"
+                 class="st__input st__input--ltr" [(ngModel)]="spForm.apiKey" [disabled]="!canEdit"
+                 [placeholder]="superPay?.hasApiKey ? (('paymentMethods.secretSaved' | t) + ' ' + (superPay?.apiKeyHint ?? '')) : ('paymentMethods.secretMissing' | t)" />
+        </div>
+        <div class="st__field">
+          <label class="st__label" for="sp-hash-key">{{ 'paymentMethods.secureHashKey' | t }}</label>
+          <input id="sp-hash-key" name="secureHashKey" type="password" dir="ltr" maxlength="500" autocomplete="new-password"
+                 class="st__input st__input--ltr" [(ngModel)]="spForm.secureHashKey" [disabled]="!canEdit"
+                 [placeholder]="superPay?.hasSecureHashKey ? ('paymentMethods.secretSaved' | t) : ('paymentMethods.secretMissing' | t)" />
+        </div>
+        <div class="st__field">
+          <label class="st__label" for="sp-mode">{{ 'paymentMethods.paymentMode' | t }}</label>
+          <select id="sp-mode" name="paymentMode" class="st__input" [(ngModel)]="spForm.paymentMode" [disabled]="!canEdit">
+            <option value="THREE_DS">{{ 'paymentMethods.modeThreeDs' | t }}</option>
+            <option value="AUTH_AND_CAP">{{ 'paymentMethods.modeAuthCap' | t }}</option>
+          </select>
+        </div>
+        <div class="st__field">
+          <label class="st__label" for="sp-base">{{ 'paymentMethods.baseUrl' | t }}</label>
+          <input id="sp-base" name="baseUrl" type="url" dir="ltr" maxlength="500"
+                 class="st__input st__input--ltr" [(ngModel)]="spForm.baseUrl" [disabled]="!canEdit" />
+        </div>
+        @if (superPay) {
+          <div class="st__field">
+            <span class="st__label">{{ 'paymentMethods.webhookUrl' | t }}</span>
+            <code class="sp__code" dir="ltr">{{ superPay.webhookUrl }}</code>
+          </div>
+        }
+      </div>
+
+      @if (canEdit) {
+        <div class="st__tabs">
+          <button type="submit" class="st__btn st__btn--primary" [disabled]="isSavingSuperPay">
+            {{ (isSavingSuperPay ? 'common.saving' : 'common.save') | t }}
+          </button>
+          @if (superPay?.hasApiKey || superPay?.hasSecureHashKey) {
+            <button type="button" class="st__btn" (click)="clearSuperPaySecrets()" [disabled]="isSavingSuperPay">
+              {{ 'paymentMethods.clearSecrets' | t }}
+            </button>
+          }
+        </div>
+      }
+
+      @if (superPay) {
+        <div class="st__field">
+          <span class="st__label">{{ 'paymentMethods.lastWebhook' | t }}</span>
+          <code class="sp__code sp__code--block" dir="ltr">{{ superPay.lastWebhook || ('paymentMethods.noWebhookYet' | t) }}</code>
+        </div>
+      }
+    </form>
+  </section>
+
   <p class="st__muted">{{ 'paymentMethods.hint' | t }}</p>
 </div>

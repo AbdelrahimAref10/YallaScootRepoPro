@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 namespace Application.Features.Order.Command.MarkOrderMoneyRefundedCommand
 {
     /// <summary>
-    /// Admin confirms PayPal refund was completed ("تم الرد" / Mark as refunded).
+    /// Admin confirms the card refund was completed ("تم الرد" / Mark as refunded).
     /// Sets <c>MoneyRefunded = true</c> and marks pending <c>RefundablePaypalAmount</c> as Success.
     /// </summary>
     public record MarkOrderMoneyRefundedCommand : IRequest<Result<bool>>
@@ -51,9 +51,9 @@ namespace Application.Features.Order.Command.MarkOrderMoneyRefundedCommand
                 return Result.Failure<bool>("Money is already marked as refunded for this order");
             }
 
-            if (order.PaymentMethodId != (int)PaymentMethod.PayPal)
+            if (order.PaymentMethodId != (int)PaymentMethod.Card)
             {
-                return Result.Failure<bool>("Only PayPal orders require an admin refund confirmation");
+                return Result.Failure<bool>("Only card orders require an admin refund confirmation");
             }
 
             var refundable = await _context.RefundablePaypalAmounts
@@ -62,7 +62,7 @@ namespace Application.Features.Order.Command.MarkOrderMoneyRefundedCommand
 
             if (refundable == null)
             {
-                return Result.Failure<bool>("No refundable PayPal amount found for this order");
+                return Result.Failure<bool>("No refundable card amount found for this order");
             }
 
             if (refundable.State == RefundState.Success)
@@ -72,17 +72,17 @@ namespace Application.Features.Order.Command.MarkOrderMoneyRefundedCommand
                 await _realtime.NotifyAsync(
                     order.OrderId,
                     "Refund confirmed",
-                    $"PayPal refund was confirmed for order #{order.OrderCode}.",
+                    $"Card refund was confirmed for order #{order.OrderCode}.",
                     NotificationType.OrderUpdated,
                     cancellationToken: cancellationToken,
                     titleAr: "تم تأكيد الاسترداد",
-                    messageAr: $"اتأكد استرداد مبلغ PayPal للطلب #{order.OrderCode}.");
+                    messageAr: $"اتأكد استرداد مبلغ الكارت للطلب #{order.OrderCode}.");
                 return Result.Success(true);
             }
 
             if (refundable.State == RefundState.Failed)
             {
-                return Result.Failure<bool>("Refundable PayPal amount is marked as Failed");
+                return Result.Failure<bool>("Refundable card amount is marked as Failed");
             }
 
             refundable.MarkAsSuccess(_userSession.UserName ?? "Admin");
@@ -93,11 +93,11 @@ namespace Application.Features.Order.Command.MarkOrderMoneyRefundedCommand
             await _realtime.NotifyAsync(
                 order.OrderId,
                 "Refund confirmed",
-                $"PayPal refund was confirmed for order #{order.OrderCode}.",
+                $"Card refund was confirmed for order #{order.OrderCode}.",
                 NotificationType.OrderUpdated,
                 cancellationToken: cancellationToken,
                 titleAr: "تم تأكيد الاسترداد",
-                messageAr: $"اتأكد استرداد مبلغ PayPal للطلب #{order.OrderCode}.");
+                messageAr: $"اتأكد استرداد مبلغ الكارت للطلب #{order.OrderCode}.");
 
             return Result.Success(true);
         }

@@ -126,7 +126,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
 
   readonly paymentsTotal = computed(() => {
     const p = this.data()?.payments;
-    return p ? p.cashPaid + p.payPalPaid : 0;
+    return p ? p.cashPaid + p.cardPaid : 0;
   });
 
   readonly cashShare = computed(() => {

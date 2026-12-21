@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Application.Features.Reports.Admin
 {
     /// <summary>
-    /// Per customer: orders and payments in the period, cancellation fees he still owes and PayPal refunds
+    /// Per customer: orders and payments in the period, cancellation fees he still owes and card refunds
     /// the company still owes him (as of the end of the period).
     /// </summary>
     public class CustomerBalancesReport : IReport

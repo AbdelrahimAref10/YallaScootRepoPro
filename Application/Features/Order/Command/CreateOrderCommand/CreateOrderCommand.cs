@@ -3,6 +3,7 @@ using Application.Features.Order.Common;
 using Application.Features.Order.DTOs;
 using Application.Features.Order.Services;
 using Application.Features.PaymentMethods.Common;
+using Application.Features.PaymentMethods.SuperPay;
 using CSharpFunctionalExtensions;
 using Domain.Common;
 using Domain.Enums;
@@ -36,13 +37,15 @@ namespace Application.Features.Order.Command.CreateOrderCommand
         public int PaymentMethodId { get; set; }
         public decimal MobileTotal { get; set; }
         public int DestinationZoneId { get; set; }
+        /// <summary>Optional, card orders: "ar" or "en", the language of the SuperPay checkout page (default English).</summary>
+        public string? Language { get; set; }
     }
 
     public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, Result<OrderDto>>
     {
         private readonly DatabaseContext _context;
         private readonly IUserSession _userSession;
-        private readonly IPayPalService _payPalService;
+        private readonly SuperPayUrls _superPayUrls;
         private readonly ICustomerNotifier _customerNotifier;
         private readonly IDateTimeProvider _dateTimeProvider;
         private readonly IOrderRealtimeNotifier _realtime;
@@ -50,14 +53,14 @@ namespace Application.Features.Order.Command.CreateOrderCommand
         public CreateOrderCommandHandler(
             DatabaseContext context,
             IUserSession userSession,
-            IPayPalService payPalService,
+            SuperPayUrls superPayUrls,
             ICustomerNotifier customerNotifier,
             IDateTimeProvider dateTimeProvider,
             IOrderRealtimeNotifier realtime)
         {
             _context = context;
             _userSession = userSession;
-            _payPalService = payPalService;
+            _superPayUrls = superPayUrls;
             _customerNotifier = customerNotifier;
             _dateTimeProvider = dateTimeProvider;
             _realtime = realtime;
@@ -97,6 +100,15 @@ namespace Application.Features.Order.Command.CreateOrderCommand
             if (methodAvailable.IsFailure)
             {
                 return Result.Failure<OrderDto>(methodAvailable.Error);
+            }
+
+            // Card: refuse before anything is reserved when the admin has not filled the SuperPay settings.
+            SuperPaySettings? superPay = null;
+            if (request.PaymentMethodId == (int)PaymentMethod.Card)
+            {
+                superPay = await SuperPaySettings.LoadAsync(_context, cancellationToken);
+                if (!superPay.IsConfigured)
+                    return Result.Failure<OrderDto>(CardCheckout.NotConfiguredMessage);
             }
 
             var subCategory = await _context.SubCategories
@@ -278,42 +290,12 @@ namespace Application.Features.Order.Command.CreateOrderCommand
                     vehicle.UpdateStatus(VehicleStatus.Rented, actor);
                 }
 
-                string? payPalApproveLink = null;
-                string? payPalOrderId = null;
-
-                if (request.PaymentMethodId == (int)PaymentMethod.PayPal)
-                {
-                    var createOrderResult = await _payPalService.CreatePayPalOrderAsync(order.OrderCode, finalTotal, "EUR");
-
-                    if (createOrderResult.IsSuccess)
-                    {
-                        payPalApproveLink = createOrderResult.ApproveLink;
-                        payPalOrderId = createOrderResult.PayPalOrderId;
-                    }
-                    else
-                    {
-                        // Nothing was charged. Keep the failed payment row for audit, but cancel the
-                        // order and give back what it held (vehicle days, vehicle status, prior
-                        // cancellation debt) so the customer can simply place the order again.
-                        orderPayment.MarkAsFailed(actor);
-
-                        foreach (var reservation in reservations)
-                            reservation.Cancel(actor);
-
-                        foreach (var vehicle in vehicles)
-                            vehicle.UpdateStatus(previousVehicleStatus[vehicle.VehicleId], actor);
-
-                        foreach (var wallet in pendingCancellationFees)
-                            wallet.RevertToPending();
-
-                        order.Cancel(actor);
-                        // No money was collected, so there is nothing to refund (same as a cash cancel).
-                        order.MarkMoneyRefunded(actor);
-
-                        await _context.SaveChangesAsync(cancellationToken);
-                        return Result.Failure<OrderDto>($"Failed to create PayPal order: {createOrderResult.ErrorMessage ?? "Unknown error"}");
-                    }
-                }
+                // Card: the order waits for SuperPay's webhook (OrderPayment stays Pending until then); the
+                // app opens the checkout page, and can ask for a new one (StartCardPayment) if it is closed.
+                CardPaymentLinkDto? cardPayment = superPay == null
+                    ? null
+                    : CardCheckout.Build(superPay, _superPayUrls, order.OrderId, order.OrderCode, orderPayment.Total,
+                        customerId, request.Language, _dateTimeProvider.Now.ToUniversalTime());
 
                 await _context.SaveChangesAsync(cancellationToken);
 
@@ -355,8 +337,9 @@ namespace Application.Features.Order.Command.CreateOrderCommand
                     PaymentMethod = (PaymentMethod)order.PaymentMethodId,
                     OrderState = order.OrderState,
                     CreatedDate = order.CreatedDate,
-                    PayPalApproveLink = payPalApproveLink,
-                    PayPalOrderId = payPalOrderId
+                    PaymentUrl = cardPayment?.PaymentUrl,
+                    PaymentReturnUrl = cardPayment?.ReturnUrl,
+                    PayPalApproveLink = cardPayment?.PaymentUrl
                 });
             }
             catch (Exception ex)

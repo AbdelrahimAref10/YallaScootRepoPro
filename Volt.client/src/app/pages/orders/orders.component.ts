@@ -299,8 +299,8 @@ export class OrdersComponent implements OnInit, OnDestroy {
     switch (method) {
       case PaymentMethod.Cash:
         return this.localeService.translate('common.cash');
-      case PaymentMethod.PayPal:
-        return this.localeService.translate('common.paypal');
+      case PaymentMethod.Card:
+        return this.localeService.translate('common.card');
       default:
         return this.localeService.translate('common.noData');
     }
@@ -310,8 +310,8 @@ export class OrdersComponent implements OnInit, OnDestroy {
     switch (method) {
       case PaymentMethod.Cash:
         return 'orders__payment--cash';
-      case PaymentMethod.PayPal:
-        return 'orders__payment--paypal';
+      case PaymentMethod.Card:
+        return 'orders__payment--card';
       default:
         return '';
     }

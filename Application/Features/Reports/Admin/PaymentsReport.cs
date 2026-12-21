@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Application.Features.Reports.Admin
 {
-    /// <summary>Customer order payments (cash / PayPal) and their state.</summary>
+    /// <summary>Customer order payments (cash / card) and their state.</summary>
     public class PaymentsReport : IReport
     {
         private readonly DatabaseContext _context;
@@ -65,7 +65,7 @@ namespace Application.Features.Reports.Admin
             decimal PaidBy(PaymentMethod method) => rows.Where(r => r.State == PaymentState.Paid && r.PaymentMethodId == (int)method).Sum(r => r.Total);
             return b.Kpi("paid", "Paid", rows.Where(r => r.State == PaymentState.Paid).Sum(r => r.Total))
                 .Kpi("cashPaid", "Cash paid", PaidBy(PaymentMethod.Cash))
-                .Kpi("paypalPaid", "PayPal paid", PaidBy(PaymentMethod.PayPal))
+                .Kpi("cardPaid", "Card paid", PaidBy(PaymentMethod.Card))
                 .Kpi("pending", "Pending", rows.Where(r => r.State == PaymentState.Pending).Sum(r => r.Total))
                 .Build();
         }

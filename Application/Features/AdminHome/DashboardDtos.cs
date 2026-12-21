@@ -114,7 +114,7 @@ namespace Application.Features.AdminHome
     public class DashboardPaymentsDto
     {
         public decimal CashPaid { get; set; }
-        public decimal PayPalPaid { get; set; }
+        public decimal CardPaid { get; set; }
         public decimal Pending { get; set; }
         public decimal Failed { get; set; }
         public decimal Refunded { get; set; }

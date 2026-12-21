@@ -3,7 +3,7 @@ using Domain.Models;
 
 namespace Domain.Events
 {
-    /// <summary>Generic ledger post (PayPal capture, non-delivery fault, etc.).</summary>
+    /// <summary>Generic ledger post (card payment, non-delivery fault, etc.).</summary>
     public sealed class OrderLedgerPostsRequested : IDomainEvent
     {
         public int OrderId { get; }

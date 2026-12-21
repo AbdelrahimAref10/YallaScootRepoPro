@@ -93,14 +93,14 @@ namespace Application.Features.Order.Command.CancelOrderCommand
             await CancellationDebtHelper.RevertUnderPaymentFeesToPendingAsync(_context, order.OrderId, cancellationToken);
 
             var orderPayment = order.OrderPayments.FirstOrDefault();
-            var isPayPal = orderPayment != null && orderPayment.PaymentMethodId == (int)PaymentMethod.PayPal;
-            // A PayPal order only holds the customer's money once the capture succeeded (Paid).
-            var payPalCaptured = isPayPal && orderPayment!.State == PaymentState.Paid;
+            var isCard = orderPayment != null && orderPayment.PaymentMethodId == (int)PaymentMethod.Card;
+            // A card order only holds the customer's money once SuperPay confirmed the payment (Paid).
+            var cardPaid = isCard && orderPayment!.State == PaymentState.Paid;
 
-            // Fee is on rental portion only (excludes previous debt). An unpaid PayPal order is
+            // Fee is on rental portion only (excludes previous debt). An unpaid card order is
             // just dropped: no fee, nothing to refund.
             decimal? cancellationFee = null;
-            if (!isPayPal || payPalCaptured)
+            if (!isCard || cardPaid)
             {
                 var rentalTotal = order.GetRentalTotal();
                 cancellationFee = OrderCalculationService.CalculateCancellationFee(
@@ -124,7 +124,7 @@ namespace Application.Features.Order.Command.CancelOrderCommand
                 _context.CustomerWallets.Add(walletEntry);
             }
 
-            if (payPalCaptured)
+            if (cardPaid)
             {
                 var refundableAmount = order.OrderTotal - order.PreviousDebt - (cancellationFee ?? 0);
 
@@ -144,10 +144,10 @@ namespace Application.Features.Order.Command.CancelOrderCommand
 
                 orderPayment!.MarkAsRefunded(_userSession.UserName ?? "System");
             }
-            else if (isPayPal && orderPayment!.State == PaymentState.Pending)
+            else if (isCard && orderPayment!.State == PaymentState.Pending)
             {
-                // Never captured: close the payment so the PayPal approval can no longer be
-                // captured against a cancelled order.
+                // Never paid: close the payment. A SuperPay payment that still arrives later is
+                // recorded and owed back (CardPaymentCompletion).
                 orderPayment.MarkAsFailed(_userSession.UserName ?? "System");
             }
 
@@ -171,11 +171,11 @@ namespace Application.Features.Order.Command.CancelOrderCommand
                 reserved.Cancel(_userSession.UserName ?? "System");
             }
 
-            // Cash → MoneyRefunded=true; PayPal → false until admin confirms
+            // Cash → MoneyRefunded=true; card → false until admin confirms
             order.Cancel(_userSession.UserName ?? "System");
 
-            // Unpaid PayPal: nothing was collected, so nothing is owed back (same as cash).
-            if (isPayPal && !payPalCaptured)
+            // Unpaid card order: nothing was collected, so nothing is owed back (same as cash).
+            if (isCard && !cardPaid)
                 order.MarkMoneyRefunded(_userSession.UserName ?? "System");
 
             await _context.SaveChangesAsync(cancellationToken);
