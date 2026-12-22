@@ -1,0 +1,116 @@
+<div class="st">
+  <header class="st__header">
+    <div>
+      <h1 class="st__title">{{ 'sms.title' | t }}</h1>
+      <p class="st__subtitle">{{ 'sms.subtitle' | t }}</p>
+    </div>
+  </header>
+
+  @if (successMessage) {
+    <div class="st__alert st__alert--success" role="status">{{ successMessage }}</div>
+  }
+
+  @if (errorMessage) {
+    <div class="st__alert st__alert--error" role="alert">{{ errorMessage }}</div>
+  }
+
+  @if (isLoading) {
+    <section class="st__panel">
+      <div class="st__state">
+        <div class="st__spinner" aria-hidden="true"></div>
+        <p>{{ 'common.loading' | t }}</p>
+      </div>
+    </section>
+  } @else {
+    <section class="st__panel">
+      <form class="sp" (ngSubmit)="save()">
+        <div class="st__card-text">
+          <h2 class="st__card-title">{{ 'sms.providerTitle' | t }}</h2>
+          <p class="st__card-hint">{{ 'sms.providerHint' | t }}</p>
+          @if (settings) {
+            <p class="sp__status" [class.sp__status--ok]="settings.enabled && settings.isConfigured">
+              {{ (settings.enabled && settings.isConfigured ? 'sms.statusOn' : 'sms.statusOff') | t }}
+            </p>
+          }
+        </div>
+
+        <label class="st__switch">
+          <input type="checkbox" name="enabled" [(ngModel)]="form.enabled" [disabled]="!canEdit" />
+          <span class="st__switch-track" aria-hidden="true"></span>
+          <span>{{ 'sms.enabled' | t }}</span>
+        </label>
+
+        <div class="sp__grid">
+          <div class="st__field">
+            <label class="st__label" for="sms-client">{{ 'sms.clientId' | t }}</label>
+            <input id="sms-client" name="clientId" type="text" dir="ltr" maxlength="500" autocomplete="off"
+                   class="st__input st__input--ltr" [(ngModel)]="form.clientId" [disabled]="!canEdit" />
+          </div>
+          <div class="st__field">
+            <label class="st__label" for="sms-key">{{ 'sms.apiKey' | t }}</label>
+            <input id="sms-key" name="apiKey" type="password" dir="ltr" maxlength="500" autocomplete="new-password"
+                   class="st__input st__input--ltr" [(ngModel)]="form.apiKey" [disabled]="!canEdit"
+                   [placeholder]="settings?.hasApiKey ? (('paymentMethods.secretSaved' | t) + ' ' + (settings?.apiKeyHint ?? '')) : ('paymentMethods.secretMissing' | t)" />
+          </div>
+          <div class="st__field">
+            <label class="st__label" for="sms-sender">{{ 'sms.sender' | t }}</label>
+            <input id="sms-sender" name="sender" type="text" dir="ltr" maxlength="11" autocomplete="off"
+                   class="st__input st__input--ltr" [(ngModel)]="form.sender" [disabled]="!canEdit" />
+            <small>{{ 'sms.senderHint' | t }}</small>
+          </div>
+          <div class="st__field">
+            <label class="st__label" for="sms-template">{{ 'sms.otpTemplate' | t }}</label>
+            <select id="sms-template" name="otpTemplate" class="st__input" [(ngModel)]="form.otpTemplate" [disabled]="!canEdit">
+              <option value="sys-ar">{{ 'sms.templateAr' | t }}</option>
+              <option value="sys-en">{{ 'sms.templateEn' | t }}</option>
+            </select>
+          </div>
+          <div class="st__field">
+            <label class="st__label">
+              <input type="checkbox" name="useSandbox" [(ngModel)]="form.useSandbox" [disabled]="!canEdit" />
+              {{ 'sms.useSandbox' | t }}
+            </label>
+            <small>{{ 'sms.useSandboxHint' | t }}</small>
+          </div>
+        </div>
+
+        @if (canEdit) {
+          <div class="st__tabs">
+            <button type="submit" class="st__btn st__btn--primary" [disabled]="isSaving">
+              {{ (isSaving ? 'common.saving' : 'common.save') | t }}
+            </button>
+            @if (settings?.hasApiKey) {
+              <button type="button" class="st__btn" (click)="save(true)" [disabled]="isSaving">
+                {{ 'sms.clearApiKey' | t }}
+              </button>
+            }
+          </div>
+        }
+      </form>
+    </section>
+
+    <section class="st__panel">
+      <div class="sp">
+        <div class="st__card-text">
+          <h2 class="st__card-title">{{ 'sms.testTitle' | t }}</h2>
+          <p class="st__card-hint">{{ 'sms.testHint' | t }}</p>
+        </div>
+        @if (canEdit) {
+          <div class="st__tabs">
+            <input name="testNumber" type="tel" dir="ltr" maxlength="20" class="st__input st__input--ltr"
+                   [(ngModel)]="testNumber" [placeholder]="'01012345678'" [attr.aria-label]="'sms.testNumber' | t" />
+            <button type="button" class="st__btn st__btn--primary" (click)="sendTest()" [disabled]="isTesting || !testNumber.trim()">
+              {{ (isTesting ? 'sms.testSending' : 'sms.testSend') | t }}
+            </button>
+          </div>
+        }
+        <div class="st__field">
+          <span class="st__label">{{ 'sms.lastResult' | t }}</span>
+          <code class="sp__code sp__code--block" dir="ltr">{{ settings?.lastResult || ('sms.noResultYet' | t) }}</code>
+        </div>
+      </div>
+    </section>
+  }
+
+  <p class="st__muted">{{ 'sms.hint' | t }}</p>
+</div>

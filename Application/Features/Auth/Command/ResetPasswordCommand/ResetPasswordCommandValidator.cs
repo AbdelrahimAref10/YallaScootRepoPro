@@ -6,8 +6,9 @@ namespace Application.Features.Auth.Command.ResetPasswordCommand
     {
         public Task<Result> ValidateAsync(ResetPasswordCommand request, CancellationToken cancellationToken)
         {
-            if (string.IsNullOrWhiteSpace(request.MobileNumber) && string.IsNullOrWhiteSpace(request.Email))
-                return Task.FromResult(Result.Failure("Mobile number or email is required"));
+            var mobileResult = Application.Common.MobileNumberPolicy.Validate(request.MobileNumber);
+            if (mobileResult.IsFailure)
+                return Task.FromResult(mobileResult);
 
             if (string.IsNullOrWhiteSpace(request.ResetCode))
                 return Task.FromResult(Result.Failure("Reset code is required"));

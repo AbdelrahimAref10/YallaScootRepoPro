@@ -229,6 +229,11 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/payment-methods/payment-methods.component').then(m => m.PaymentMethodsComponent)
       },
       {
+        path: 'sms',
+        data: { permission: Permissions.Admin.Sms.View },
+        loadComponent: () => import('./pages/sms-settings/sms-settings.component').then(m => m.SmsSettingsComponent)
+      },
+      {
         path: 'panic-alerts',
         data: { permission: Permissions.Admin.PanicAlerts.View },
         loadComponent: () => import('./pages/panic-alerts/panic-alerts.component').then(m => m.PanicAlertsComponent)

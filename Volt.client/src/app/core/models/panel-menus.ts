@@ -31,6 +31,7 @@ export const ADMIN_MENU_ITEMS: DashboardMenuItem[] = [
   { labelKey: 'nav.support', route: '/main/support', icon: 'support', groupKey: 'nav.groupSystem', permission: Permissions.Admin.Support.View },
   { labelKey: 'nav.website', route: '/main/website', icon: 'website', groupKey: 'nav.groupSystem', permission: Permissions.Admin.Support.View },
   { labelKey: 'nav.paymentMethods', route: '/main/payment-methods', icon: 'payment', groupKey: 'nav.groupSystem', permission: Permissions.Admin.PaymentMethods.View },
+  { labelKey: 'nav.sms', route: '/main/sms', icon: 'sms', groupKey: 'nav.groupSystem', permission: Permissions.Admin.Sms.View },
   { labelKey: 'nav.panicAlerts', route: '/main/panic-alerts', icon: 'panic', groupKey: 'nav.groupSystem', permission: Permissions.Admin.PanicAlerts.View, badge: 'panicAlerts' }
 ];
 

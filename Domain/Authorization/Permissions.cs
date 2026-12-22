@@ -128,6 +128,13 @@ namespace Domain.Authorization
                 public const string Edit = "Admin.PaymentMethods.Edit";
             }
 
+            /// <summary>SMS provider settings (keys, sender, on/off) and the test message.</summary>
+            public static class Sms
+            {
+                public const string View = "Admin.Sms.View";
+                public const string Edit = "Admin.Sms.Edit";
+            }
+
             /// <summary>Panic button alerts from the customer app, and the emergency phone setting.</summary>
             public static class PanicAlerts
             {

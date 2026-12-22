@@ -11,7 +11,6 @@ namespace Application.Features.Auth.Command.ResetPasswordCommand
     public record ResetPasswordCommand : IRequest<Result<MessageResponse>>
     {
         public string? MobileNumber { get; set; }
-        public string? Email { get; set; }
         public string ResetCode { get; set; } = string.Empty;
         public string NewPassword { get; set; } = string.Empty;
     }
@@ -34,8 +33,7 @@ namespace Application.Features.Auth.Command.ResetPasswordCommand
 
         public async Task<Result<MessageResponse>> Handle(ResetPasswordCommand request, CancellationToken cancellationToken)
         {
-            if (!string.IsNullOrWhiteSpace(request.MobileNumber))
-                request.MobileNumber = Application.Common.MobileNumberPolicy.Normalize(request.MobileNumber);
+            request.MobileNumber = Application.Common.MobileNumberPolicy.Normalize(request.MobileNumber);
 
             var validationResult = await _validator.ValidateAsync(request, cancellationToken);
             if (validationResult.IsFailure)
@@ -64,17 +62,7 @@ namespace Application.Features.Auth.Command.ResetPasswordCommand
         }
 
         private async Task<ApplicationUser?> FindUserAsync(ResetPasswordCommand request, CancellationToken cancellationToken)
-        {
-            if (!string.IsNullOrWhiteSpace(request.MobileNumber))
-            {
-                return await _userManager.Users
-                    .FirstOrDefaultAsync(u => u.PhoneNumber == request.MobileNumber, cancellationToken);
-            }
-
-            if (!string.IsNullOrWhiteSpace(request.Email))
-                return await _userManager.FindByEmailAsync(request.Email);
-
-            return null;
-        }
+            => await _userManager.Users
+                .FirstOrDefaultAsync(u => u.PhoneNumber == request.MobileNumber, cancellationToken);
     }
 }

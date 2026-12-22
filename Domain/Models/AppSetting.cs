@@ -49,5 +49,21 @@ namespace Domain.Models
         /// amount match the order. SuperPay has not documented how it signs callbacks; switch off once it does.
         /// </summary>
         public const string SuperPayTrustUnsignedCallbacks = "SuperPay.TrustUnsignedCallbacks";
+
+        // SMS provider (SMS Misr, api.smsmisr.com/api/v2), edited on the admin SMS page.
+        /// <summary>"true": send real SMS. Off (default): nothing is sent and password reset by SMS is unavailable.</summary>
+        public const string SmsEnabled = "Sms.Enabled";
+        /// <summary>SMS Misr account id, sent as the X-Client-Id header.</summary>
+        public const string SmsClientId = "Sms.ClientId";
+        /// <summary>SMS Misr API key, sent as the Bearer token. Never returned to the admin page.</summary>
+        public const string SmsApiKey = "Sms.ApiKey";
+        /// <summary>Approved sender name (up to 11 characters), e.g. YallaScoot.</summary>
+        public const string SmsSender = "Sms.Sender";
+        /// <summary>"true": use the SMS Misr sandbox (free, nothing is delivered).</summary>
+        public const string SmsUseSandbox = "Sms.UseSandbox";
+        /// <summary>SMS Misr OTP template code; default sys-ar.</summary>
+        public const string SmsOtpTemplate = "Sms.OtpTemplate";
+        /// <summary>Last send attempt: time | number | result. Shown on the admin page.</summary>
+        public const string SmsLastResult = "Sms.LastResult";
     }
 }

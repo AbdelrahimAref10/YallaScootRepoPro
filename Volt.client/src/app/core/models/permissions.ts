@@ -18,6 +18,7 @@ export const Permissions = {
     Roles: { View: 'Admin.Roles.View', Create: 'Admin.Roles.Create', Edit: 'Admin.Roles.Edit', Delete: 'Admin.Roles.Delete' },
     Support: { View: 'Admin.Support.View', Edit: 'Admin.Support.Edit' },
     PaymentMethods: { View: 'Admin.PaymentMethods.View', Edit: 'Admin.PaymentMethods.Edit' },
+    Sms: { View: 'Admin.Sms.View', Edit: 'Admin.Sms.Edit' },
     PanicAlerts: { View: 'Admin.PanicAlerts.View', Edit: 'Admin.PanicAlerts.Edit' }
   },
   Merchant: {
