@@ -60,12 +60,28 @@ namespace Application.Features.Auth.DTOs
         public int? MerchantId { get; set; }
         public int? DeliveryId { get; set; }
         public string Message { get; set; } = string.Empty;
+        /// <summary>True: the customer must enter the code (Activate) before signing in.</summary>
+        public bool RequiresCode { get; set; }
+        /// <summary>"sms" or "email": where the code went. Null when no code was sent.</summary>
+        public string? SentBy { get; set; }
+        /// <summary>The code can also be sent by email (ResendActivationCode with sendBy = 1).</summary>
+        public bool CanSendByEmail { get; set; }
     }
 
     public class RefreshTokenResponse
     {
         public string Token { get; set; } = string.Empty;
         public string RefreshToken { get; set; } = string.Empty;
+    }
+
+    /// <summary>Where a one-time code went and whether email can be used for the next one.</summary>
+    public class CodeSentResponse : MessageResponse
+    {
+        /// <summary>"sms" or "email".</summary>
+        public string SentBy { get; set; } = string.Empty;
+        public bool CanSendByEmail { get; set; }
+        /// <summary>Account email with most of it hidden (mo***@gmail.com). Null when the account has none.</summary>
+        public string? EmailHint { get; set; }
     }
 
     public class MessageResponse

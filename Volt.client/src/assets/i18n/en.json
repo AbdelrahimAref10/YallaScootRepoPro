@@ -1904,12 +1904,12 @@
     "downloadKicker": "Download section"
   },
   "sms": {
-    "title": "SMS",
-    "subtitle": "The SMS provider that sends account activation codes and password reset codes.",
+    "title": "SMS and email",
+    "subtitle": "Codes go by SMS first; after 30 seconds the customer can ask for the code by email.",
     "providerTitle": "SMS Misr",
     "providerHint": "From the SMS Misr dashboard: the account id (Client ID), the API key and the approved sender name.",
     "statusOn": "On: messages are being sent",
-    "statusOff": "Off: no messages are sent and password reset is unavailable",
+    "statusOff": "Off: no SMS is sent; codes go by email if it is on",
     "enabled": "Send SMS",
     "clientId": "Account id (Client ID)",
     "apiKey": "API key",
@@ -1931,7 +1931,25 @@
     "testFailed": "Test message was not sent.",
     "lastResult": "Last send attempt",
     "noResultYet": "No messages sent yet.",
-    "hint": "Password reset is by SMS only. While SMS is off, customers are told the service is unavailable right now."
+    "hint": "While both SMS and email are off, new accounts are active without a code and password reset is unavailable."
+  },
+  "email": {
+    "providerTitle": "Email (Brevo)",
+    "providerHint": "From the Brevo account: the API key and a sender address verified there. The free plan sends 300 emails a day.",
+    "statusOn": "On: codes can be sent by email",
+    "statusOff": "Off: no codes are sent by email",
+    "enabled": "Send email",
+    "apiKey": "API key",
+    "sender": "Sender email",
+    "senderHint": "Must be verified in Brevo, e.g. no-reply@yallascoot.com.",
+    "senderName": "Sender name",
+    "saved": "Email settings saved.",
+    "testTitle": "Test email",
+    "testHint": "Send a test code to an email address using the saved settings.",
+    "testAddress": "Email address",
+    "testSent": "Test email sent.",
+    "testFailed": "Test email was not sent.",
+    "noResultYet": "No emails sent yet."
   },
   "paymentMethods": {
     "title": "Payment methods",

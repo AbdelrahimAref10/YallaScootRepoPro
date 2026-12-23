@@ -244,6 +244,13 @@ namespace Domain.Models
             return InvitationCode == code;
         }
 
+        /// <summary>The saved code can be sent again: not used and still good for at least an hour.</summary>
+        public bool HasUsableInvitationCode(IDateTimeProvider dateTimeProvider) =>
+            !IsInvitationCodeUsed
+            && !string.IsNullOrWhiteSpace(InvitationCode)
+            && InvitationCodeExpiry.HasValue
+            && InvitationCodeExpiry.Value > dateTimeProvider.Now.AddHours(1);
+
         public void RegenerateInvitationCode(string newCode, IDateTimeProvider dateTimeProvider)
         {
             if (string.IsNullOrWhiteSpace(newCode))

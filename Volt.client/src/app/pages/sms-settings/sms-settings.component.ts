@@ -5,6 +5,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { LocaleService } from '../../core/services/locale.service';
 import { Permissions } from '../../core/models/permissions';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
+import { EmailSettingsComponent } from './email-settings.component';
 
 /** GET/PUT api/admin/AdminSms. The API key is write-only: the page only learns whether one is saved. */
 interface SmsSettings {
@@ -24,7 +25,7 @@ interface SmsSettings {
 @Component({
   selector: 'app-sms-settings',
   standalone: true,
-  imports: [FormsModule, TranslatePipe],
+  imports: [FormsModule, TranslatePipe, EmailSettingsComponent],
   templateUrl: './sms-settings.component.html',
   styleUrls: ['../../shared/styles/settings-table.css', '../payment-methods/payment-methods.component.css']
 })

@@ -1,3 +1,4 @@
+using Application.Features.Auth.Common;
 using Application.Features.Auth.DTOs;
 using CSharpFunctionalExtensions;
 using Domain.Common;
@@ -20,15 +21,18 @@ namespace Application.Features.Auth.Command.ResetPasswordCommand
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ResetPasswordCommandValidator _validator;
         private readonly IDateTimeProvider _dateTimeProvider;
+        private readonly OneTimeCodeLimiter _limiter;
 
         public ResetPasswordCommandHandler(
             UserManager<ApplicationUser> userManager,
             ResetPasswordCommandValidator validator,
-            IDateTimeProvider dateTimeProvider)
+            IDateTimeProvider dateTimeProvider,
+            OneTimeCodeLimiter limiter)
         {
             _userManager = userManager;
             _validator = validator;
             _dateTimeProvider = dateTimeProvider;
+            _limiter = limiter;
         }
 
         public async Task<Result<MessageResponse>> Handle(ResetPasswordCommand request, CancellationToken cancellationToken)
@@ -42,6 +46,9 @@ namespace Application.Features.Auth.Command.ResetPasswordCommand
             var user = await FindUserAsync(request, cancellationToken);
             if (user == null)
                 return Result.Failure<MessageResponse>("User not found");
+
+            if (!_limiter.TryGuess(CodePurpose.PasswordReset, request.MobileNumber))
+                return Result.Failure<MessageResponse>(OneTimeCodeLimiter.TooManyGuesses);
 
             if (!user.ValidatePasswordResetCode(request.ResetCode, _dateTimeProvider))
                 return Result.Failure<MessageResponse>("Invalid or expired reset code. Please request a new code.");

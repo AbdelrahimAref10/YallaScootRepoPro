@@ -1,4 +1,5 @@
 using Application.Common;
+using Application.Features.Auth.Common;
 using Application.Features.Auth.DTOs;
 using CSharpFunctionalExtensions;
 using Domain.Enums;
@@ -28,6 +29,11 @@ namespace Application.Features.Auth.Command.RegisterCommand
         public string? CommercialRegisterImage { get; set; }
         public int? RegisterAs { get; set; }
         public int? VerificationBy { get; set; }
+        /// <summary>
+        /// The app has the code screen, so a customer can be asked for a code. App versions before it
+        /// do not send this and their customers stay active as soon as they register.
+        /// </summary>
+        public bool ConfirmByCode { get; set; }
     }
 
     public class RegisterCommandHandler : IRequestHandler<RegisterCommand, Result<RegisterResponse>>
@@ -38,6 +44,7 @@ namespace Application.Features.Auth.Command.RegisterCommand
         private readonly IInvitationCodeService _invitationCodeService;
         private readonly IImageService _imageService;
         private readonly RegisterCommandValidator _validator;
+        private readonly OneTimeCodeSender _codeSender;
 
         public RegisterCommandHandler(
             DatabaseContext context,
@@ -45,7 +52,8 @@ namespace Application.Features.Auth.Command.RegisterCommand
             RoleManager<ApplicationRole> roleManager,
             IInvitationCodeService invitationCodeService,
             IImageService imageService,
-            RegisterCommandValidator validator)
+            RegisterCommandValidator validator,
+            OneTimeCodeSender codeSender)
         {
             _context = context;
             _userManager = userManager;
@@ -53,6 +61,7 @@ namespace Application.Features.Auth.Command.RegisterCommand
             _invitationCodeService = invitationCodeService;
             _imageService = imageService;
             _validator = validator;
+            _codeSender = codeSender;
         }
 
         public async Task<Result<RegisterResponse>> Handle(RegisterCommand request, CancellationToken cancellationToken)
@@ -167,7 +176,10 @@ namespace Application.Features.Auth.Command.RegisterCommand
                         commercialRegisterImageUrl,
                         "System");
 
-                    if (!AccountActivation.CustomerRequiresCode)
+                    // No code when nothing can deliver it (SMS and email both off).
+                    var requiresCode = request.ConfirmByCode
+                        && await _codeSender.CanSendAsync(request.Email, cancellationToken);
+                    if (!requiresCode)
                     {
                         customer.Activate("System");
                         user.PhoneNumberConfirmed = true;
@@ -184,21 +196,20 @@ namespace Application.Features.Auth.Command.RegisterCommand
 
                     response.CustomerId = customer.CustomerId;
 
-                    if (!AccountActivation.CustomerRequiresCode)
+                    if (!requiresCode)
                     {
                         response.Message = "Registration successful.";
                         break;
                     }
 
-                    await _invitationCodeService.SendInvitationCodeAsync(
-                        request.MobileNumber,
-                        request.Email,
-                        request.VerificationBy!.Value,
-                        invitationCode);
+                    // The account is saved: a failed send is reported in SentBy = null and the customer asks again.
+                    var sent = await _codeSender.SendAsync(
+                        CodePurpose.Activation, request.MobileNumber, request.Email, invitationCode, null, cancellationToken);
 
-                    response.Message = request.VerificationBy == (int)VerificationBy.Email
-                        ? "Registration successful. Please check your email for the activation code."
-                        : "Registration successful. Please check your phone for the activation code.";
+                    response.RequiresCode = true;
+                    response.SentBy = sent.IsSuccess ? sent.Value.SentBy : null;
+                    response.CanSendByEmail = await _codeSender.CanSendByEmailAsync(request.Email, cancellationToken);
+                    response.Message = sent.IsSuccess ? sent.Value.Message : sent.Error;
                     break;
                 }
                 case AppRole.Merchant:

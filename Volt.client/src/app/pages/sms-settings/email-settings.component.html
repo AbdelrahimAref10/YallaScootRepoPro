@@ -1,0 +1,82 @@
+@if (successMessage) {
+  <div class="st__alert st__alert--success" role="status">{{ successMessage }}</div>
+}
+
+@if (errorMessage) {
+  <div class="st__alert st__alert--error" role="alert">{{ errorMessage }}</div>
+}
+
+@if (settings) {
+  <section class="st__panel">
+    <form class="sp" (ngSubmit)="save()">
+      <div class="st__card-text">
+        <h2 class="st__card-title">{{ 'email.providerTitle' | t }}</h2>
+        <p class="st__card-hint">{{ 'email.providerHint' | t }}</p>
+        <p class="sp__status" [class.sp__status--ok]="settings.enabled && settings.isConfigured">
+          {{ (settings.enabled && settings.isConfigured ? 'email.statusOn' : 'email.statusOff') | t }}
+        </p>
+      </div>
+
+      <label class="st__switch">
+        <input type="checkbox" name="emailEnabled" [(ngModel)]="form.enabled" [disabled]="!canEdit" />
+        <span class="st__switch-track" aria-hidden="true"></span>
+        <span>{{ 'email.enabled' | t }}</span>
+      </label>
+
+      <div class="sp__grid">
+        <div class="st__field">
+          <label class="st__label" for="email-key">{{ 'email.apiKey' | t }}</label>
+          <input id="email-key" name="emailApiKey" type="password" dir="ltr" maxlength="500" autocomplete="new-password"
+                 class="st__input st__input--ltr" [(ngModel)]="form.apiKey" [disabled]="!canEdit"
+                 [placeholder]="settings.hasApiKey ? (('paymentMethods.secretSaved' | t) + ' ' + (settings.apiKeyHint ?? '')) : ('paymentMethods.secretMissing' | t)" />
+        </div>
+        <div class="st__field">
+          <label class="st__label" for="email-sender">{{ 'email.sender' | t }}</label>
+          <input id="email-sender" name="emailSender" type="email" dir="ltr" maxlength="500" autocomplete="off"
+                 class="st__input st__input--ltr" [(ngModel)]="form.sender" [disabled]="!canEdit" />
+          <small>{{ 'email.senderHint' | t }}</small>
+        </div>
+        <div class="st__field">
+          <label class="st__label" for="email-sender-name">{{ 'email.senderName' | t }}</label>
+          <input id="email-sender-name" name="emailSenderName" type="text" maxlength="100" autocomplete="off"
+                 class="st__input" [(ngModel)]="form.senderName" [disabled]="!canEdit" />
+        </div>
+      </div>
+
+      @if (canEdit) {
+        <div class="st__tabs">
+          <button type="submit" class="st__btn st__btn--primary" [disabled]="isSaving">
+            {{ (isSaving ? 'common.saving' : 'common.save') | t }}
+          </button>
+          @if (settings.hasApiKey) {
+            <button type="button" class="st__btn" (click)="save(true)" [disabled]="isSaving">
+              {{ 'sms.clearApiKey' | t }}
+            </button>
+          }
+        </div>
+      }
+    </form>
+  </section>
+
+  <section class="st__panel">
+    <div class="sp">
+      <div class="st__card-text">
+        <h2 class="st__card-title">{{ 'email.testTitle' | t }}</h2>
+        <p class="st__card-hint">{{ 'email.testHint' | t }}</p>
+      </div>
+      @if (canEdit) {
+        <div class="st__tabs">
+          <input name="testAddress" type="email" dir="ltr" maxlength="200" class="st__input st__input--ltr"
+                 [(ngModel)]="testAddress" [placeholder]="'name@example.com'" [attr.aria-label]="'email.testAddress' | t" />
+          <button type="button" class="st__btn st__btn--primary" (click)="sendTest()" [disabled]="isTesting || !testAddress.trim()">
+            {{ (isTesting ? 'sms.testSending' : 'sms.testSend') | t }}
+          </button>
+        </div>
+      }
+      <div class="st__field">
+        <span class="st__label">{{ 'sms.lastResult' | t }}</span>
+        <code class="sp__code sp__code--block" dir="ltr">{{ settings.lastResult || ('email.noResultYet' | t) }}</code>
+      </div>
+    </div>
+  </section>
+}

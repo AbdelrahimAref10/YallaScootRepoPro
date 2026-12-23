@@ -69,17 +69,13 @@ namespace Application.Features.Auth.Common
                 return Result.Failure("Customer profile not found");
             if (customer.State == CustomerState.Blocked)
                 return Result.Failure("Customer account is blocked. Please contact support.");
-            // Same rule as the password login: registered before activation codes were switched off
-            // and never entered one → activate now; a customer the admin deactivated stays out.
-            if (!AccountActivation.CustomerRequiresCode
-                && customer.State == CustomerState.InActive
-                && !customer.IsInvitationCodeUsed)
+            if (AccountActivation.ActivatesOnSignIn(customer))
             {
                 customer.Activate("System");
                 await _context.SaveChangesAsync(cancellationToken);
             }
             if (customer.State != CustomerState.Active)
-                return Result.Failure("Not Verified");
+                return Result.Failure(AccountActivation.SignInError(customer));
 
             return Result.Success();
         }

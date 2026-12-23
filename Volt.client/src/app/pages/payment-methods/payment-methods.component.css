@@ -47,3 +47,8 @@
   max-height: 10rem;
   overflow: auto;
 }
+
+/* .sp is a column: the row flex-basis of .st__card-text would become an empty 16rem of height. */
+.sp > .st__card-text {
+  flex: none;
+}

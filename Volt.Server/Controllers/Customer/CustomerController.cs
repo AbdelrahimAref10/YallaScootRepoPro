@@ -72,6 +72,8 @@ namespace Volt.Server.Controllers.Customer
             return Ok(result.Value);
         }
 
+        /// <summary>Public contact info; the code screen shows the WhatsApp number before sign-in.</summary>
+        [AllowAnonymous]
         [HttpGet]
         [ProducesResponseType(typeof(SupportDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetail), StatusCodes.Status400BadRequest)]

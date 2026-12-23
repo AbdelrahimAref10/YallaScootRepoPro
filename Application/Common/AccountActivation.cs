@@ -1,12 +1,31 @@
+using Domain.Enums;
+using Domain.Models;
+
 namespace Application.Common
 {
     /// <summary>
-    /// Whether a new customer must enter an activation code before signing in.
-    /// Off for now: there is no SMS/email provider yet, so customers are active
-    /// as soon as they register. Set to true again once a provider is wired in.
+    /// Which customers must enter the code before signing in. A customer who registers from an app
+    /// version with the code screen (RegisterCommand.ConfirmByCode) stays inactive until the code is
+    /// entered; the app recognises them at sign-in by <see cref="NotVerified"/>.
     /// </summary>
     public static class AccountActivation
     {
-        public static readonly bool CustomerRequiresCode = false;
+        public const string NotVerified = "Not Verified";
+        public const string Deactivated = "Account is not active. Please contact support.";
+
+        /// <summary>Codes are asked for again from this day; no code could be delivered before it.</summary>
+        private static readonly DateTime CodesSinceUtc = new(2026, 12, 23, 0, 0, 0, DateTimeKind.Utc);
+
+        /// <summary>
+        /// Registered while no code could be delivered and never entered one: activate at sign-in.
+        /// A customer the admin deactivated had already used the code, so stays out.
+        /// </summary>
+        public static bool ActivatesOnSignIn(Customer customer) =>
+            customer.State == CustomerState.InActive
+            && !customer.IsInvitationCodeUsed
+            && customer.CreatedDate < CodesSinceUtc;
+
+        public static string SignInError(Customer customer) =>
+            customer.State == CustomerState.InActive && !customer.IsInvitationCodeUsed ? NotVerified : Deactivated;
     }
 }

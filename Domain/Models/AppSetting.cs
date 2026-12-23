@@ -65,5 +65,17 @@ namespace Domain.Models
         public const string SmsOtpTemplate = "Sms.OtpTemplate";
         /// <summary>Last send attempt: time | number | result. Shown on the admin page.</summary>
         public const string SmsLastResult = "Sms.LastResult";
+
+        // Email provider (Brevo, api.brevo.com/v3), edited on the admin SMS page.
+        /// <summary>"true": codes can be sent by email.</summary>
+        public const string EmailEnabled = "Email.Enabled";
+        /// <summary>Brevo API key (xkeysib-...). Never returned to the admin page.</summary>
+        public const string EmailApiKey = "Email.ApiKey";
+        /// <summary>Sender address, verified in Brevo, e.g. no-reply@yallascoot.com.</summary>
+        public const string EmailSender = "Email.Sender";
+        /// <summary>Sender name the customer sees; default YallaScoot.</summary>
+        public const string EmailSenderName = "Email.SenderName";
+        /// <summary>Last send attempt: time | address | result. Shown on the admin page.</summary>
+        public const string EmailLastResult = "Email.LastResult";
     }
 }

@@ -1,3 +1,5 @@
+using Application.Common;
+using Application.Features.Auth.Common;
 using Application.Features.Auth.DTOs;
 using CSharpFunctionalExtensions;
 using Domain.Common;
@@ -9,36 +11,41 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Application.Features.Auth.Command.ResendActivationCodeCommand
 {
-    public record ResendActivationCodeCommand : IRequest<Result<MessageResponse>>
+    public record ResendActivationCodeCommand : IRequest<Result<CodeSentResponse>>
     {
         public int Role { get; set; }
         public string MobileNumber { get; set; } = string.Empty;
         public string? Email { get; set; }
+        /// <summary>Customer only. VerificationBy int: 0 = SMS (default), 1 = the email on the account.</summary>
+        public int? SendBy { get; set; }
     }
 
-    public class ResendActivationCodeCommandHandler : IRequestHandler<ResendActivationCodeCommand, Result<MessageResponse>>
+    public class ResendActivationCodeCommandHandler : IRequestHandler<ResendActivationCodeCommand, Result<CodeSentResponse>>
     {
         private readonly DatabaseContext _context;
         private readonly IInvitationCodeService _invitationCodeService;
         private readonly IDateTimeProvider _dateTimeProvider;
+        private readonly OneTimeCodeSender _codeSender;
 
         public ResendActivationCodeCommandHandler(
             DatabaseContext context,
             IInvitationCodeService invitationCodeService,
-            IDateTimeProvider dateTimeProvider)
+            IDateTimeProvider dateTimeProvider,
+            OneTimeCodeSender codeSender)
         {
             _context = context;
             _invitationCodeService = invitationCodeService;
             _dateTimeProvider = dateTimeProvider;
+            _codeSender = codeSender;
         }
 
-        public async Task<Result<MessageResponse>> Handle(ResendActivationCodeCommand request, CancellationToken cancellationToken)
+        public async Task<Result<CodeSentResponse>> Handle(ResendActivationCodeCommand request, CancellationToken cancellationToken)
         {
             if (!AppRoleNames.TryFromInt(request.Role, out var appRole))
-                return Result.Failure<MessageResponse>("Invalid role");
+                return Result.Failure<CodeSentResponse>("Invalid role");
 
             if (string.IsNullOrWhiteSpace(request.MobileNumber))
-                return Result.Failure<MessageResponse>("Mobile number is required");
+                return Result.Failure<CodeSentResponse>("Mobile number is required");
 
             request.MobileNumber = Application.Common.MobileNumberPolicy.Normalize(request.MobileNumber);
 
@@ -55,25 +62,36 @@ namespace Application.Features.Auth.Command.ResendActivationCodeCommand
                     var customer = await _context.Customers.AsTracking()
                         .FirstOrDefaultAsync(c => c.MobileNumber == request.MobileNumber, cancellationToken);
                     if (customer == null)
-                        return Result.Failure<MessageResponse>("Customer not found");
+                        return Result.Failure<CodeSentResponse>("Customer not found");
 
                     if (customer.State == CustomerState.Active)
-                        return Result.Failure<MessageResponse>("Account is already active");
+                        return Result.Failure<CodeSentResponse>("Account is already active");
 
+                    // Deactivated by the admin: the code was already used, a new one would never work.
+                    if (customer.State != CustomerState.InActive || customer.IsInvitationCodeUsed)
+                        return Result.Failure<CodeSentResponse>(AccountActivation.SignInError(customer));
+
+                    // Same code while it is valid, so the SMS and the email show the same number.
+                    if (customer.HasUsableInvitationCode(_dateTimeProvider))
+                        code = customer.InvitationCode!;
                     customer.RegenerateInvitationCode(code, _dateTimeProvider);
-                    verificationBy = customer.VerificationBy;
-                    email = customer.Email;
-                    break;
+
+                    var customerSave = await _context.SaveChangesAsyncWithResult(cancellationToken);
+                    if (!customerSave.IsSuccess)
+                        return Result.Failure<CodeSentResponse>($"Failed to resend code: {customerSave.ErrorMessage}");
+
+                    return await _codeSender.SendAsync(
+                        CodePurpose.Activation, customer.MobileNumber, customer.Email, code, request.SendBy, cancellationToken);
                 }
                 case AppRole.Merchant:
                 {
                     var merchant = await _context.Merchants.AsTracking()
                         .FirstOrDefaultAsync(m => m.MobileNumber == request.MobileNumber, cancellationToken);
                     if (merchant == null)
-                        return Result.Failure<MessageResponse>("Merchant not found");
+                        return Result.Failure<CodeSentResponse>("Merchant not found");
 
                     if (merchant.IsActive)
-                        return Result.Failure<MessageResponse>("Account is already active");
+                        return Result.Failure<CodeSentResponse>("Account is already active");
 
                     merchant.RegenerateInvitationCode(code, _dateTimeProvider);
                     email = merchant.Email;
@@ -84,22 +102,22 @@ namespace Application.Features.Auth.Command.ResendActivationCodeCommand
                     var delivery = await _context.Deliveries.AsTracking()
                         .FirstOrDefaultAsync(d => d.MobileNumber == request.MobileNumber, cancellationToken);
                     if (delivery == null)
-                        return Result.Failure<MessageResponse>("Delivery not found");
+                        return Result.Failure<CodeSentResponse>("Delivery not found");
 
                     if (delivery.IsActive)
-                        return Result.Failure<MessageResponse>("Account is already active");
+                        return Result.Failure<CodeSentResponse>("Account is already active");
 
                     delivery.RegenerateInvitationCode(code, _dateTimeProvider);
                     email = delivery.Email;
                     break;
                 }
                 default:
-                    return Result.Failure<MessageResponse>("Unsupported role");
+                    return Result.Failure<CodeSentResponse>("Unsupported role");
             }
 
             var saveResult = await _context.SaveChangesAsyncWithResult(cancellationToken);
             if (!saveResult.IsSuccess)
-                return Result.Failure<MessageResponse>($"Failed to resend code: {saveResult.ErrorMessage}");
+                return Result.Failure<CodeSentResponse>($"Failed to resend code: {saveResult.ErrorMessage}");
 
             await _invitationCodeService.SendInvitationCodeAsync(
                 request.MobileNumber,
@@ -107,7 +125,7 @@ namespace Application.Features.Auth.Command.ResendActivationCodeCommand
                 verificationBy,
                 code);
 
-            return Result.Success(new MessageResponse
+            return Result.Success(new CodeSentResponse
             {
                 Message = "Activation code has been resent successfully."
             });

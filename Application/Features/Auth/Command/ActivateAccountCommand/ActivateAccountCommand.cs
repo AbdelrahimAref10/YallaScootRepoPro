@@ -1,3 +1,4 @@
+using Application.Features.Auth.Common;
 using CSharpFunctionalExtensions;
 using Domain.Common;
 using Domain.Enums;
@@ -21,15 +22,18 @@ namespace Application.Features.Auth.Command.ActivateAccountCommand
         private readonly DatabaseContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IDateTimeProvider _dateTimeProvider;
+        private readonly OneTimeCodeLimiter _limiter;
 
         public ActivateAccountCommandHandler(
             DatabaseContext context,
             UserManager<ApplicationUser> userManager,
-            IDateTimeProvider dateTimeProvider)
+            IDateTimeProvider dateTimeProvider,
+            OneTimeCodeLimiter limiter)
         {
             _context = context;
             _userManager = userManager;
             _dateTimeProvider = dateTimeProvider;
+            _limiter = limiter;
         }
 
         public async Task<Result<bool>> Handle(ActivateAccountCommand request, CancellationToken cancellationToken)
@@ -57,8 +61,11 @@ namespace Application.Features.Auth.Command.ActivateAccountCommand
                     if (customer == null)
                         return Result.Failure<bool>("Customer not found");
 
+                    if (!_limiter.TryGuess(CodePurpose.Activation, request.MobileNumber))
+                        return Result.Failure<bool>(OneTimeCodeLimiter.TooManyGuesses);
+
                     if (!customer.ValidateInvitationCode(request.InvitationCode, _dateTimeProvider))
-                        return Result.Failure<bool>("Invalid or expired invitation code");
+                        return Result.Failure<bool>("Wrong or expired code");
 
                     customer.Activate("System");
                     break;
@@ -71,7 +78,7 @@ namespace Application.Features.Auth.Command.ActivateAccountCommand
                         return Result.Failure<bool>("Merchant not found");
 
                     if (!merchant.ValidateInvitationCode(request.InvitationCode, _dateTimeProvider))
-                        return Result.Failure<bool>("Invalid or expired invitation code");
+                        return Result.Failure<bool>("Wrong or expired code");
 
                     merchant.Activate("System");
                     break;
@@ -84,7 +91,7 @@ namespace Application.Features.Auth.Command.ActivateAccountCommand
                         return Result.Failure<bool>("Delivery not found");
 
                     if (!delivery.ValidateInvitationCode(request.InvitationCode, _dateTimeProvider))
-                        return Result.Failure<bool>("Invalid or expired invitation code");
+                        return Result.Failure<bool>("Wrong or expired code");
 
                     delivery.Activate("System");
                     break;

@@ -88,7 +88,7 @@ namespace Volt.Server.Controllers.Auth
         }
 
         [HttpPost("ForgetPassword")]
-        [ProducesResponseType(typeof(MessageResponse), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(CodeSentResponse), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetail), StatusCodes.Status400BadRequest)]
         public async Task<IActionResult> ForgetPassword([FromBody] ForgetPasswordCommand command)
         {
@@ -121,7 +121,7 @@ namespace Volt.Server.Controllers.Auth
         }
 
         [HttpPost("ResendActivationCode")]
-        [ProducesResponseType(typeof(MessageResponse), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(CodeSentResponse), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetail), StatusCodes.Status400BadRequest)]
         public async Task<IActionResult> ResendActivationCode([FromBody] ResendActivationCodeCommand command)
         {
